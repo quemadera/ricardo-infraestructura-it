@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<script>
+  /* Fija el tema antes de pintar para que no haya parpadeo al cargar. */
+  (function () {
+    try {
+      var elegido = localStorage.getItem('tema');
+      var sistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var oscuro = elegido ? elegido === 'oscuro' : !!sistema;
+      document.documentElement.setAttribute('data-theme', oscuro ? 'dark' : 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && oscuro) meta.setAttribute('content', '#121c22');
+    } catch (e) {}
+  })();
+</script>
+<title>Administración de servidores e infraestructura de TI · Índice</title>
+<meta name="description" content="Documentación técnica sobre servidores: qué son, cómo se instalan y se configuran, cómo se administra Active Directory, el almacenamiento, los permisos y los respaldos, y cómo se diagnostican las fallas.">
+<link rel="canonical" href="https://ricardo-infraestructura-it.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Administración de servidores e infraestructura de TI">
+<meta property="og:description" content="Documentación técnica sobre servidores e infraestructura: instalación, administración, respaldos, monitoreo y diagnóstico de fallas.">
+<meta property="og:locale" content="es_EC">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html"><b>Ricardo Sánchez Daniel</b><span>Infraestructura IT</span></a>
+    <nav class="hdr-nav" aria-label="Principal">
+      <a href="#indice">Índice</a>
+      <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4 8.7 8.7 0 1 0 20.6 14.7Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Documentación técnica</p>
+      <h1>Administración de servidores e infraestructura de TI</h1>
+      <p>Aquí se explica qué es un servidor y qué función cumple; cómo se instala y se configura Windows Server o GNU/Linux; cómo se administra Active Directory, el almacenamiento, los permisos y los respaldos; qué se vigila para que la operación no se detenga; y qué falla, por qué falla y cómo se diagnostica.</p>
+      <p>El contenido va de lo básico a lo avanzado. Cada documento se puede leer completo o consultarse por secciones, y cada tema se explica con el criterio técnico antes que con la receta.</p>
+      <div class="hero-actions">
+        <a class="btn-wa" href="servidores.html">Empezar por Servidores</a>
+        <a class="btn-ghost" href="#indice">Ver el índice</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="indice">
+    <div class="wrap">
+      <p class="sec-label">Índice</p>
+      <h2>Seis documentos sobre infraestructura de TI</h2>
+      <div class="idx">
+        <p class="lead">Escribí estos seis documentos para explicar el oficio como lo explico en persona: despacio al principio, con el porqué antes del procedimiento y con el ejemplo concreto que muestra qué pasa cuando algo está mal. Cada uno cubre un tema completo y se sostiene solo, pero juntos forman un recorrido.</p>
+        <p>Encontrará el mismo esquema en los seis: qué es y para qué sirve, cómo se hace, cómo se opera, qué falla y cómo se diagnostica. Al final de cada documento hay una sección de fallas típicas con el razonamiento del diagnóstico, y otra con lo que se entrega cuando el trabajo se cierra. No hay marcas inventadas ni certificaciones: los productos que aparecen son los que uso, con sus límites dichos sin adornos.</p>
+        <p>El orden va del centro a la periferia, y es el orden en que conviene leerlos si se empieza de cero. Primero el servidor, porque es donde viven la identidad, los archivos y los servicios. Después la virtualización, que hoy es la forma normal de tener servidores. Luego la red, que los conecta y es lo primero que suele fallar. Después los respaldos, que es lo único que se comprueba el día que hace falta. Y al final los dos temas del puesto de trabajo: el soporte a las personas y el equipo que tienen delante.</p>
+        <p>No es obligatorio seguir ese orden. Cada documento tiene su propio índice y cada sección se puede leer por separado; si lo que se busca es resolver algo puntual, se abre el documento del tema y se va directo a la sección.</p>
+        <p class="idx-note">El número indica el orden de lectura que recomiendo, no una jerarquía. Los seis están publicados.</p>
+      </div>
+      <div class="cards">
+        <a class="card" href="servidores.html">
+          <span class="num">01</span>
+          <h3>Servidores</h3>
+          <p>Qué es un servidor, qué roles cumple, Windows Server frente a GNU/Linux, instalación, Active Directory en lo esencial, permisos, respaldos, monitoreo y fallas.</p>
+          <span class="go">Ver el documento →</span>
+        </a>
+        <a class="card" href="virtualizacion.html">
+          <span class="num">02</span>
+          <h3>Virtualización</h3>
+          <p>Cómo se virtualiza con Proxmox VE, qué es Hyper-V y cuándo conviene, contenedores, almacenamiento, redes, clúster, alta disponibilidad y respaldo de máquinas virtuales.</p>
+          <span class="go">Ver el documento →</span>
+        </a>
+        <a class="card" href="redes.html">
+          <span class="num">03</span>
+          <h3>Redes y conectividad</h3>
+          <p>Cableado estructurado, switches y VLAN, direccionamiento IP, DNS y DHCP con redundancia en Windows, WiFi con red de invitados, firewall, monitoreo y resolución de fallas de red.</p>
+          <span class="go">Ver el documento →</span>
+        </a>
+        <a class="card" href="respaldos.html">
+          <span class="num">04</span>
+          <h3>Respaldos y continuidad</h3>
+          <p>Qué es un respaldo y qué no, tipos, retención, pruebas de restauración, continuidad de la operación, antivirus en red local y servicio centralizado de actualizaciones.</p>
+          <span class="go">Ver el documento →</span>
+        </a>
+        <a class="card" href="soporte.html">
+          <span class="num">05</span>
+          <h3>Soporte a usuarios</h3>
+          <p>El ciclo de una incidencia con casos concretos, diagnóstico en el puesto de trabajo, acceso remoto, instalación de Windows, despliegue de imágenes por red con alternativas libres a WDS, impresión, fallas frecuentes y documentación.</p>
+          <span class="go">Ver el documento →</span>
+        </a>
+        <a class="card" href="equipos.html">
+          <span class="num">06</span>
+          <h3>Equipos y mantenimiento</h3>
+          <p>Mantenimiento preventivo y correctivo, armado y selección de equipos, diagnóstico de hardware, fallas del equipo y su solución, portátiles, protección eléctrica y criterio de costo-beneficio.</p>
+          <span class="go">Ver el documento →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec-white">
+    <div class="wrap">
+      <p class="sec-label">Para quién</p>
+      <h2>Para quien decide y para quien ejecuta.</h2>
+      <p class="lead">El material sirve a lectores distintos, y a cada uno le sirve por una razón diferente.</p>
+      <ul class="checks">
+        <li><strong>Alguien que quiere aprender tecnología de la información.</strong> Para estudiar el tema desde la base, con el criterio que hace falta para decidir en el momento y no solo para repetir un procedimiento.</li>
+        <li><strong>El responsable de sistemas de una organización.</strong> Para entender qué hay que sostener, qué se puede delegar y qué no conviene postergar.</li>
+        <li><strong>El técnico que monta una infraestructura.</strong> Para tener el orden de revisión, las comprobaciones mínimas y el procedimiento completo, del primer día al mantenimiento.</li>
+        <li><strong>La empresa con técnico interno.</strong> Para contrastar criterio en proyectos puntuales: migraciones, cambios de red, renovación de equipos.</li>
+        <li><strong>Quien evalúa a un proveedor.</strong> Para formular las preguntas correctas antes de firmar un alcance y saber qué respuestas son aceptables.</li>
+        <li><strong>Un auditor.</strong> Para comprobar si lo que se documenta coincide con lo que se hace: cuentas, permisos, respaldos, actualizaciones y registro de cambios.</li>
+      </ul>
+    </div>
+  </section>
+
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <p class="ftr-note">Material elaborado por Ricardo Sánchez Daniel. La información es de su autoría y queda reservada; para utilizarla, reproducirla o modificarla hay que pedir autorización a <a href="mailto:quemadera@gmail.com">quemadera@gmail.com</a>.</p>
+    <p class="ftr-meta">© 2026 Ricardo Sánchez Daniel · <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a></p>
+  </div>
+</footer>
+<script src="theme.js" defer></script>
+</body>
+</html>

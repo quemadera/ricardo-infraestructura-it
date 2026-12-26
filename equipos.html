@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<script>
+  /* Fija el tema antes de pintar para que no haya parpadeo al cargar. */
+  (function () {
+    try {
+      var elegido = localStorage.getItem('tema');
+      var sistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var oscuro = elegido ? elegido === 'oscuro' : !!sistema;
+      document.documentElement.setAttribute('data-theme', oscuro ? 'dark' : 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && oscuro) meta.setAttribute('content', '#121c22');
+    } catch (e) {}
+  })();
+</script>
+<title>Equipos y mantenimiento: armado, diagnóstico y costo-beneficio — Ricardo Sánchez Daniel</title>
+<meta name="description" content="Mantenimiento preventivo y correctivo, selección y armado de equipos, diagnóstico de hardware, portátiles, protección eléctrica y criterio de costo-beneficio.">
+<link rel="canonical" href="https://ricardo-infraestructura-it.pages.dev/equipos.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Equipos y mantenimiento: armado, diagnóstico y costo-beneficio — Ricardo Sánchez Daniel">
+<meta property="og:description" content="Mantenimiento preventivo y correctivo, selección y armado de equipos, diagnóstico de hardware, portátiles, protección eléctrica y criterio de costo-beneficio.">
+<meta property="og:locale" content="es_EC">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html"><b>Ricardo Sánchez Daniel</b><span>Infraestructura IT</span></a>
+    <nav class="hdr-nav" aria-label="Principal">
+      <a href="index.html#indice">Índice</a>
+      <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4 8.7 8.7 0 1 0 20.6 14.7Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Ruta"><a href="index.html#indice">Índice</a><span>/</span><span>Equipos y mantenimiento</span></nav>
+      <p class="eyebrow">Hardware y mantenimiento</p>
+      <h1>Equipos y mantenimiento</h1>
+      <p>El equipo de trabajo es la pieza de la infraestructura que la gente toca todos los días y la que más se posterga. Un mantenimiento preventivo barato evita la falla cara, y una decisión de compra bien tomada define cuántos años de servicio se obtienen.</p>
+      <p>Este documento cubre el ciclo completo del equipo: cómo se elige, cómo se arma, cómo se mantiene, cómo se diagnostica cuando falla y cuándo conviene reemplazarlo en lugar de repararlo. El criterio final siempre es el mismo: costo por año de servicio útil.</p>
+      <div class="meta">
+        <span class="pill">Mantenimiento</span><span class="pill">Armado</span><span class="pill">Diagnóstico</span><span class="pill">Portátiles</span><span class="pill">Protección eléctrica</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc">
+    <div class="wrap doc-grid">
+      <nav class="toc" aria-label="Contenido del documento" id="toc">
+        <h2>Contenido</h2>
+        <ol>
+          <li><a href="#mantenimiento">Qué es mantenimiento y por qué conviene</a></li>
+          <li><a href="#ciclo">Ciclo de vida del equipo</a></li>
+          <li><a href="#eleccion">Cómo se elige un equipo</a></li>
+          <li><a href="#armado">Armado y componentes</a></li>
+          <li><a href="#preventivo">Mantenimiento preventivo</a></li>
+          <li><a href="#diagnostico">Diagnóstico de hardware</a></li>
+          <li><a href="#fallas-hardware">Fallas del equipo y su solución</a></li>
+          <li><a href="#fallas-arranque">Fallas del arranque y de los periféricos</a></li>
+          <li><a href="#upgrades">Reemplazo de componentes</a></li>
+          <li><a href="#portatiles">Portátiles</a></li>
+          <li><a href="#electrico">Protección eléctrica</a></li>
+          <li><a href="#costo">Reparar o reemplazar</a></li>
+          <li><a href="#entrega">Qué se entrega al cliente</a></li>
+          <li><a href="#preguntas">Preguntas frecuentes</a></li>
+        </ol>
+      </nav>
+
+      <article class="prose">
+        <details class="toc-mobile">
+          <summary>Contenido del documento</summary>
+          <ol>
+            <li><a href="#mantenimiento">Qué es mantenimiento y por qué conviene</a></li>
+            <li><a href="#ciclo">Ciclo de vida del equipo</a></li>
+            <li><a href="#eleccion">Cómo se elige un equipo</a></li>
+            <li><a href="#armado">Armado y componentes</a></li>
+            <li><a href="#preventivo">Mantenimiento preventivo</a></li>
+            <li><a href="#diagnostico">Diagnóstico de hardware</a></li>
+            <li><a href="#fallas-hardware">Fallas del equipo y su solución</a></li>
+            <li><a href="#fallas-arranque">Fallas del arranque y de los periféricos</a></li>
+            <li><a href="#upgrades">Reemplazo de componentes</a></li>
+            <li><a href="#portatiles">Portátiles</a></li>
+            <li><a href="#electrico">Protección eléctrica</a></li>
+            <li><a href="#costo">Reparar o reemplazar</a></li>
+            <li><a href="#entrega">Qué se entrega al cliente</a></li>
+            <li><a href="#preguntas">Preguntas frecuentes</a></li>
+          </ol>
+        </details>
+
+        <section id="mantenimiento">
+          <h2><span class="n">01</span>Qué es mantenimiento y por qué conviene</h2>
+
+          <p>Mantener un equipo es intervenirlo antes de que falle. La diferencia con repararlo es de costo y de momento: una limpieza programada cuesta poco y se hace en horario acordado; un equipo que se apaga en medio de una facturación cuesta la reparación más la operación detenida.</p>
+          <h3>Preventivo y correctivo</h3>
+          <ul>
+            <li><strong>Preventivo.</strong> Limpieza, revisión de temperaturas, salud de discos, revisión de baterías y de respaldo de energía. Se planifica.</li>
+            <li><strong>Correctivo.</strong> Se actúa cuando algo ya falló. Se atiende según prioridad y se registra la causa.</li>
+            <li><strong>Predictivo.</strong> Se vigilan indicadores —salud del disco, temperatura, errores de memoria— para anticipar la falla. En equipos de trabajo se logra con herramientas que ya vienen en el sistema.</li>
+          </ul>
+          <h3>Por qué se posterga</h3>
+          <p>Porque el equipo funciona y nadie ve el beneficio. El argumento que convence no es técnico: es el costo de la interrupción. Un disco que falla sin respaldo puede costar días de trabajo de una persona; el disco nuevo cuesta una fracción.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>El polvo dentro del equipo no es un problema estético: reduce el enfriamiento, acelera el desgaste de los ventiladores y provoca apagones por temperatura. En ambientes con mucho polvo, la limpieza es más urgente que en una oficina cerrada.</p>
+          </div>
+        
+        </section>
+
+        <section id="ciclo">
+          <h2><span class="n">02</span>Ciclo de vida del equipo</h2>
+
+          <p>Cada equipo tiene una vida útil distinta según su uso, y planificarla permite reemplazar en el momento oportuno en lugar de hacerlo con urgencia.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Uso</th><th>Vida útil razonable</th><th>Qué se revisa al final</th></tr></thead>
+              <tbody>
+                <tr><td>Oficina y navegación</td><td>Cinco a siete años, con un cambio de disco a estado sólido a mitad de camino</td><td>Compatibilidad con el sistema y los programas actuales</td></tr>
+                <tr><td>Diseño, cálculo o edición</td><td>Tres a cinco años</td><td>Tarjeta gráfica, memoria y capacidad de disco</td></tr>
+                <tr><td>Servidor pequeño</td><td>Cinco a siete años, con discos y respaldo de energía renovados</td><td>Discos, baterías del respaldo y repuestos disponibles</td></tr>
+                <tr><td>Portátil de campo</td><td>Tres a cinco años</td><td>Batería, bisagras, carcasa y disponibilidad de repuestos</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Las cuatro etapas</h3>
+          <ul>
+            <li><strong>Compra:</strong> con garantía, con repuestos disponibles en el país y con una configuración que dure.</li>
+            <li><strong>Servicio:</strong> mantenimiento, actualizaciones y respaldo.</li>
+            <li><strong>Degradación:</strong> el equipo sigue funcionando pero ya no rinde para su tarea. Es el momento de moverlo a una función menor.</li>
+            <li><strong>Retiro:</strong> borrado seguro de los datos, baja en el inventario y destino adecuado de los componentes.</li>
+          </ul>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Rotar equipos hacia tareas más livianas estira la inversión: el equipo del área de diseño pasa a administración, y el de administración a un puesto de consulta. Planificar la rotación evita compras de urgencia.</p>
+          </div>
+        
+        </section>
+
+        <section id="eleccion">
+          <h2><span class="n">03</span>Cómo se elige un equipo</h2>
+
+          <p>Elegir un equipo es traducir una tarea a componentes. Comprar de más es tan común como comprar de menos, y las dos cosas cuestan.</p>
+          <h3>Por dónde se empieza</h3>
+          <ul>
+            <li><strong>Qué programas usa la persona</strong> y cuánto pesan. Eso define procesador y memoria.</li>
+            <li><strong>Cuánto dato mueve.</strong> Define el tamaño y el tipo de disco.</li>
+            <li><strong>Si se mueve.</strong> Un portátil con buena batería y carcasa resistente cuesta más que un equipo de escritorio equivalente.</li>
+            <li><strong>Cuánto debe durar.</strong> Define el margen de configuración: comprar al límite justo acorta la vida útil.</li>
+            <li><strong>Qué repuestos hay en el país.</strong> Un equipo sin repuestos disponibles se convierte en un problema el día que falla.</li>
+          </ul>
+          <h3>Los tres componentes que definen la sensación de velocidad</h3>
+          <p>El disco de estado sólido es el que más se nota, con diferencia. La memoria suficiente evita que el sistema recurra al disco. El procesador importa menos de lo que sugiere el marketing, salvo en tareas de cálculo, edición o virtualización.</p>
+          <p>Por eso un equipo de oficina con buen disco y memoria adecuada se siente más rápido que uno con procesador superior y disco mecánico.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>La fuente de alimentación es el componente que más se descuida y el que más daños causa cuando falla. Una fuente de mala calidad puede llevarse la placa y los discos en el mismo evento.</p>
+          </div>
+        
+        </section>
+
+        <section id="armado">
+          <h2><span class="n">04</span>Armado y componentes</h2>
+
+          <p>Armar un equipo permite ajustar la configuración a la necesidad y elegir cada pieza. Exige, eso sí, comprobar compatibilidad antes de comprar y dejar el conjunto probado antes de entregarlo.</p>
+          <h3>Compatibilidad: lo que hay que verificar</h3>
+          <ul>
+            <li><strong>Procesador y placa.</strong> El zócalo y el chipset deben corresponder a la generación del procesador.</li>
+            <li><strong>Memoria.</strong> Tipo, velocidad y cantidad de módulos que admite la placa.</li>
+            <li><strong>Almacenamiento.</strong> Tipo de conexión disponible y espacio físico en el gabinete.</li>
+            <li><strong>Fuente.</strong> Potencia real y conectores que necesita el conjunto, con margen.</li>
+            <li><strong>Gabinete.</strong> Espacio para la tarjeta gráfica, para los discos y flujo de aire suficiente.</li>
+          </ul>
+          <h3>Orden de armado</h3>
+          <p>Procesador y memoria sobre la placa antes de montarla en el gabinete; luego la placa, la fuente, el almacenamiento y por último las conexiones. La pasta térmica se aplica una sola vez y en cantidad moderada: el exceso aísla en lugar de conducir.</p>
+          <h3>Prueba antes de cerrar</h3>
+          <p>Encender con lo mínimo —placa, procesador, memoria y disco— antes de conectar todo lo demás. Si algo no arranca, el problema está en una de esas cuatro piezas y no en el cable de la tarjeta de sonido.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Documentar el armado con una foto del interior y la lista de componentes con su número de serie. Sirve para la garantía y para saber qué hay adentro dos años después.</p>
+          </div>
+        
+        </section>
+
+        <section id="preventivo">
+          <h2><span class="n">05</span>Mantenimiento preventivo: la rutina</h2>
+
+          <p>La rutina preventiva se hace con calendario, no cuando hay tiempo. En una organización pequeña, dos jornadas al año por equipo son suficientes para evitar la mayoría de las fallas.</p>
+          <h3>Qué se revisa en cada equipo</h3>
+          <ul>
+            <li><strong>Limpieza interna:</strong> polvo en ventiladores, disipadores y filtros. Aire comprimido y, si hace falta, desmontaje del disipador.</li>
+            <li><strong>Temperaturas y ruido:</strong> un ventilador que ruge o una temperatura alta anuncian una falla.</li>
+            <li><strong>Salud del disco:</strong> lectura de los indicadores del propio disco. Un disco con sectores reasignados se reemplaza, no se espera.</li>
+            <li><strong>Espacio libre y uso de memoria:</strong> un disco casi lleno degrada el sistema y complica las actualizaciones.</li>
+            <li><strong>Actualizaciones y respaldo:</strong> confirmar que el equipo está al día y que su información tiene copia.</li>
+            <li><strong>Batería del respaldo de energía</strong>, si el equipo lo tiene: se prueba y se reemplaza según su vida útil.</li>
+          </ul>
+          <h3>Registro</h3>
+          <p>Cada intervención se anota: fecha, qué se hizo, qué se encontró y qué se recomienda. Con dos años de registro se puede decidir con datos si un equipo se repara o se reemplaza.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Limpiar con aire comprimido sin sujetar los ventiladores puede dañar los rodamientos. Se sostiene el aspa y se sopla en ráfagas cortas, con el equipo apagado y desconectado.</p>
+          </div>
+        
+        </section>
+
+        <section id="diagnostico">
+          <h2><span class="n">06</span>Diagnóstico de hardware</h2>
+
+          <p>El hardware falla con síntomas reconocibles. El orden de revisión va de lo simple a lo complejo, y siempre con el equipo desconectado cuando se toca un componente.</p>
+          <h3>Síntomas y primeras comprobaciones</h3>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Síntoma</th><th>Causas probables</th><th>Cómo se confirma</th></tr></thead>
+              <tbody>
+                <tr><td>No enciende nada</td><td>Fuente, cable, toma de corriente, botón</td><td>Probar con otra toma y otra fuente; medir salida si hay instrumento</td></tr>
+                <tr><td>Enciende y se apaga</td><td>Temperatura, memoria, fuente insuficiente</td><td>Revisar ventiladores y temperatura; probar memoria por módulo</td></tr>
+                <tr><td>Se reinicia solo</td><td>Fuente, temperatura, controladores, actualizaciones</td><td>Revisar registro del sistema y temperaturas antes de cambiar piezas</td></tr>
+                <tr><td>Pantalla sin imagen</td><td>Cable, tarjeta gráfica, memoria, placa</td><td>Probar con otro cable y otro monitor; revisar señal de la placa</td></tr>
+                <tr><td>Ruido o lentitud extrema</td><td>Disco mecánico degradado, ventilador, falta de memoria</td><td>Indicadores de salud del disco y uso de memoria</td></tr>
+                <tr><td>Errores aleatorios del sistema</td><td>Memoria, disco, sobrecalentamiento</td><td>Prueba de memoria y revisión de indicadores del disco</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>La regla de una sola variable</h3>
+          <p>Se cambia una pieza a la vez y se prueba. Cambiar fuente, memoria y disco en el mismo intento resuelve el problema y deja sin saber qué era, lo que impide prevenir la próxima vez.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de abrir un equipo, respaldar la información. Un diagnóstico mal hecho se recupera; un disco dañado durante el diagnóstico, no.</p>
+          </div>
+        
+        </section>
+
+        <section id="fallas-hardware">
+          <h2><span class="n">07</span>Fallas del equipo y su solución</h2>
+
+          <p>Esta sección reúne las fallas que se ven en el taller y en el puesto de trabajo, con la misma estructura en todas: el síntoma con el que se reconoce, la comprobación que la confirma, la causa probable, la solución y lo que evita que vuelva. El orden va de la energía hacia adentro: primero si enciende, después si da imagen, después si arranca y por último qué componente falla. Seguir ese orden evita desarmar un equipo por una falla que se resolvía con otro cable de corriente.</p>
+          <p>Dos advertencias antes de empezar. La información del usuario se respalda antes de cualquier intervención: un diagnóstico se repite, un disco dañado no. Y se cambia una sola pieza por intento: cambiar tres a la vez arregla el equipo y deja sin saber qué era, lo que garantiza que la próxima vez se repita el mismo recorrido.</p>
+
+          <h3>No enciende nada</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Sin luces, sin ventiladores, sin ningún sonido. El equipo está como apagado aunque el botón se presione.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar la toma de corriente con otro aparato. Revisar el cable y, en portátiles, el cargador y el led de carga. Probar con otra fuente si hay una disponible. En un equipo de escritorio, comprobar el interruptor de la fuente y el selector de voltaje si lo tiene.</dd>
+            <dt>Causa probable</dt>
+            <dd>Toma sin energía, cable o cargador defectuoso, fuente de alimentación quemada, botón de encendido desconectado o placa base dañada.</dd>
+            <dt>Solución</dt>
+            <dd>Cambiar el cable o el cargador, usar otra toma, sustituir la fuente. Si con una fuente que se sabe buena sigue sin encender, el problema está en la placa y el equipo se evalúa como reemplazo.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Regulador o respaldo de energía en cada puesto, limpieza periódica del interior para que la fuente no trabaje recalentada, y revisión del estado de los cables en el mantenimiento preventivo.</dd>
+          </dl>
+
+          <h3>Enciende, los ventiladores giran, pero no hay imagen</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Se escuchan los ventiladores y el disco, pero el monitor no muestra nada, o muestra «sin señal».</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar el monitor y el cable con otro equipo. Revisar que el cable esté en la salida correcta de la tarjeta gráfica y no en la de la placa. Escuchar si hay pitidos o mirar los indicadores de diagnóstico de la placa. Probar la memoria por módulo, dejando uno solo en la primera ranura.</dd>
+            <dt>Causa probable</dt>
+            <dd>Cable o monitor defectuoso, memoria mal asentada o dañada, tarjeta gráfica floja o quemada, o la placa sin completar la prueba inicial.</dd>
+            <dt>Solución</dt>
+            <dd>Cambiar cable y monitor, volver a asentar la memoria y la tarjeta gráfica, limpiar los contactos con alcohol isopropílico, probar módulo por módulo. Si nada de eso da imagen y la placa emite un código de error de memoria o de video, se evalúa la pieza señalada.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>No mover el equipo encendido, limpiar el polvo de las ranuras y del disipador, y usar un regulador que evite los picos de tensión que degradan los contactos.</dd>
+          </dl>
+
+          <h3>Enciende y se apaga en segundos, o se reinicia solo</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Arranca y se corta antes de llegar al sistema, o funciona un rato y se reinicia sin aviso. Puede repetirse más cuando el equipo lleva tiempo trabajando.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar la temperatura y el estado de los ventiladores. Mirar el registro del sistema para ver si el apagado fue ordenado o repentino. Probar con otra fuente. Probar la memoria por módulo. Desconectar periféricos y probar.</dd>
+            <dt>Causa probable</dt>
+            <dd>Fuente que no sostiene la carga, sobrecalentamiento por polvo o pasta seca, memoria defectuosa, o un periférico con cortocircuito.</dd>
+            <dt>Solución</dt>
+            <dd>Cambiar la fuente por una de capacidad suficiente, limpiar el disipador y renovar la pasta térmica, sustituir el módulo de memoria que falla, descartar el periférico que provoca el corte.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Fuente con capacidad por encima del consumo real y de marca conocida; limpieza del interior al menos una vez al año en ambientes con polvo; equipo en lugar ventilado, no dentro de un mueble cerrado.</dd>
+          </dl>
+
+          <h3>Pitidos o códigos de diagnóstico al encender</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo emite una secuencia de pitidos o enciende luces en un orden determinado y no avanza.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Contar los pitidos y anotar el patrón, o mirar el código que muestra la placa. Consultar la tabla del fabricante de esa placa o de ese equipo: el significado cambia entre marcas y entre modelos.</dd>
+            <dt>Causa probable</dt>
+            <dd>El patrón señala el componente que no pasó la prueba inicial: memoria, video, procesador, teclado o batería de la placa.</dd>
+            <dt>Solución</dt>
+            <dd>Intervenir el componente señalado, en el orden que indica la tabla. Si el código apunta a la placa o al procesador, se evalúa el reemplazo del equipo.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Tener la tabla de códigos del modelo en la documentación del equipo; no descartar el patrón como «ruido»: es el diagnóstico más rápido y barato que da un equipo.</dd>
+          </dl>
+
+          <h3>Se congela o aparece pantalla azul</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo se detiene sin responder, o se reinicia mostrando un mensaje de error. Puede ocurrir siempre con la misma tarea o de forma aleatoria.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Anotar el código del mensaje de error y la hora. Revisar el registro del sistema y el historial de fallas. Probar la memoria con una herramienta de prueba. Revisar la salud del disco. Ver si la falla aparece después de instalar un controlador o una actualización.</dd>
+            <dt>Causa probable</dt>
+            <dd>Memoria defectuosa, disco con sectores dañados, controlador incompatible, sobrecalentamiento o una actualización que rompió algo que funcionaba.</dd>
+            <dt>Solución</dt>
+            <dd>Sustituir el módulo de memoria que falle, reemplazar el disco si la prueba lo señala, revertir el controlador o la actualización reciente, corregir la refrigeración.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Actualizar controladores de forma controlada y con punto de restauración o imagen previa; pruebas de memoria y de disco en el mantenimiento preventivo; no instalar controladores sin respaldo del estado anterior.</dd>
+          </dl>
+
+          <h3>El disco: ruido, lentitud o errores</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Ruido de clic o de rozamiento en un disco mecánico, lentitud que empeora con el tiempo, errores al abrir archivos, o el sistema avisa de un disco con problemas.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar los indicadores de salud del disco —los del propio disco y los del sistema—, el número de horas de uso y los sectores reasignados. Medir la velocidad de lectura. Escuchar el ruido: un clic repetido es señal de falla mecánica inminente.</dd>
+            <dt>Causa probable</dt>
+            <dd>Disco mecánico al final de su vida útil, sectores dañados, cable de datos en mal estado o alimentación inestable.</dd>
+            <dt>Solución</dt>
+            <dd>Respaldar de inmediato y reemplazar el disco por uno de estado sólido. Un disco que hace ruido mecánico no se «repara»: se copia y se cambia. Revisar el cable de datos y la alimentación si los errores son de comunicación.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Vigilar los indicadores de salud y reemplazar antes de la falla; mantener respaldo de los datos del puesto; no usar discos mecánicos en equipos de trabajo diario.</dd>
+          </dl>
+
+          <h3>La memoria: errores que no se repiten igual</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Fallas aleatorias: cierres inesperados de programas, errores del sistema, pantalla azul en momentos distintos, o el equipo no arranca después de instalar un módulo.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar la memoria con una herramienta de diagnóstico que recorra todos los módulos. Probar de a un módulo por vez, en la misma ranura, y después el mismo módulo en otra ranura, para distinguir si el problema es el módulo o la ranura.</dd>
+            <dt>Causa probable</dt>
+            <dd>Módulo defectuoso, módulo incompatible con la placa, contactos sucios, o mezcla de módulos de distinta velocidad y capacidad que la placa no maneja bien.</dd>
+            <dt>Solución</dt>
+            <dd>Sustituir el módulo que falla; limpiar los contactos; usar módulos iguales y de la velocidad que la placa admite; si la falla se queda en una ranura con cualquier módulo, el problema es la placa.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Ampliar la memoria con módulos del mismo tipo y velocidad; no mezclar marcas sin verificar la compatibilidad; evitar mover el equipo con los módulos puestos si no es necesario.</dd>
+          </dl>
+
+          <h3>La fuente de alimentación falla bajo carga</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo funciona bien en tareas livianas y se apaga o se reinicia al abrir un programa exigente, al conectar un disco externo o al arrancar. Puede oler a quemado o hacer ruido eléctrico.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Reproducir la falla con carga: abrir el programa que la provoca o conectar el periférico. Probar con una fuente de mayor capacidad que se sepa buena. Revisar el consumo estimado del equipo frente a la capacidad de la fuente.</dd>
+            <dt>Causa probable</dt>
+            <dd>Fuente de capacidad insuficiente o degradada por los años, protecciones que actúan antes de tiempo, o un consumo agregado que supera lo previsto al sumar disco y tarjeta gráfica.</dd>
+            <dt>Solución</dt>
+            <dd>Reemplazar la fuente por una de capacidad y calidad suficientes, con margen sobre el consumo real. Si el equipo se amplió con una tarjeta gráfica, la fuente suele ser la pieza que quedó corta.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Calcular el consumo antes de ampliar; no comprar fuentes sin certificación; revisar el estado de la fuente en el mantenimiento preventivo después de cuatro o cinco años de uso.</dd>
+          </dl>
+
+          <h3>Sobrecalentamiento y ruido</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo se pone lento después de un rato, los ventiladores aceleran y no bajan, la carcasa está caliente y el ruido aumenta con el tiempo de uso.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Medir la temperatura de procesador y placa en reposo y con carga. Revisar visualmente el polvo en el disipador, en los ventiladores y en las rejillas. Escuchar si algún ventilador roza o tiene juego.</dd>
+            <dt>Causa probable</dt>
+            <dd>Polvo acumulado, pasta térmica seca, ventilador degradado, equipo dentro de un mueble cerrado o en un ambiente con mucha tierra.</dd>
+            <dt>Solución</dt>
+            <dd>Limpiar con aire comprimido sosteniendo los ventiladores, renovar la pasta térmica, reemplazar el ventilador que falla, sacar el equipo del mueble cerrado.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Limpieza incluida en el plan de mantenimiento, con frecuencia mayor en ambientes con polvo; filtros o rejillas revisadas; ubicación con circulación de aire.</dd>
+          </dl>
+
+          <h3>Portátil: no carga o la batería no dura</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo solo funciona conectado, la batería se descarga muy rápido, o el led de carga no enciende.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar el estado de la batería y su capacidad respecto de la de fábrica. Probar con otro cargador del mismo modelo. Medir el consumo en reposo. Revisar el conector del equipo: si tiene juego, la falla puede ser del conector y no del cargador.</dd>
+            <dt>Causa probable</dt>
+            <dd>Batería al final de su vida útil, cargador defectuoso o de menor potencia, conector de carga suelto o roto, o un proceso que consume más de lo normal.</dd>
+            <dt>Solución</dt>
+            <dd>Reemplazar la batería por una del fabricante o equivalente de calidad; usar el cargador con la potencia que el modelo pide; reparar el conector en un servicio técnico; revisar el consumo con el equipo en reposo.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>No dejar el portátil conectado permanentemente a carga completa si el fabricante ofrece límite de carga; usar el cargador original; evitar tirar del cable al desconectarlo.</dd>
+          </dl>
+
+          <h3>Portátil: pantalla, teclado, bisagra o derrame</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Líneas o manchas en la pantalla, teclas que no responden, la tapa que no se sostiene o se abre sola, o el equipo dejó de funcionar después de un derrame.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Conectar un monitor externo para separar el problema de pantalla del de video. Probar el teclado externo. Mover la tapa despacio para ver si la imagen se corta —eso apunta al cable flexor—. En un derrame, apagar de inmediato y no encender hasta secar y limpiar.</dd>
+            <dt>Causa probable</dt>
+            <dd>Panel dañado por presión, cable flexor desgastado, bisagra con el anclaje roto, teclado con líquido o suciedad, o corrosión en la placa por el derrame.</dd>
+            <dt>Solución</dt>
+            <dd>Reemplazar el panel o el flexor; reparar o sustituir la bisagra antes de que rompa la carcasa; cambiar el teclado; en un derrame, desarmar, limpiar con alcohol isopropílico y secar por completo antes de probar.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>No cerrar el portátil con objetos sobre el teclado; abrir y cerrar la tapa tomándola del centro; usar funda; prohibir líquidos junto al equipo, que es la recomendación más efectiva de todas.</dd>
+          </dl>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de cambiar una pieza, confirmar el síntoma con una prueba que se pueda repetir. Un equipo que «falla a veces» sin prueba que lo demuestre termina con piezas nuevas y la misma falla.</p>
+          </div>
+        </section>
+
+
+        <section id="fallas-arranque">
+          <h2><span class="n">08</span>Fallas del arranque, del sistema y de los periféricos</h2>
+
+          <p>Cuando el equipo enciende y da imagen, la falla cambia de naturaleza: ya no es un componente que no responde, sino un sistema que no encuentra qué arrancar, un perfil que no carga o un periférico que dejó de entenderse con el equipo. Aquí van las que se resuelven sin abrir la carcasa, con el mismo orden de siempre: síntoma, comprobación, causa, solución y prevención.</p>
+
+          <h3>No encuentra el sistema operativo</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Aparece un mensaje de que no hay dispositivo de arranque, o una pantalla negra con un cursor, o el equipo intenta arrancar por red y se queda esperando.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Entrar a la configuración del firmware y revisar si el disco aparece listado. Verificar el orden de arranque. Comprobar si el equipo arranca desde una unidad externa con un sistema de prueba: si lo hace, el disco o su tabla de arranque es el problema.</dd>
+            <dt>Causa probable</dt>
+            <dd>Disco no detectado por cable o alimentación, orden de arranque alterado, tabla de particiones dañada, o el modo de arranque del firmware cambiado respecto de cómo se instaló el sistema.</dd>
+            <dt>Solución</dt>
+            <dd>Revisar el cable de datos y la alimentación; corregir el orden de arranque; reparar el arranque del sistema con las herramientas del propio sistema operativo; si el firmware quedó en un modo distinto del de la instalación, devolverlo al modo original o reinstalar en el modo actual.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Documentar el modo de arranque y el esquema de particiones de cada modelo; respaldar la configuración del firmware; no cambiar el modo de arranque sin reinstalar.</dd>
+          </dl>
+
+          <h3>Arranca, pero tarda muchísimo o no llega al escritorio</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo enciende y pasa minutos en la pantalla de carga, o llega a la sesión y se queda en negro. Con el tiempo empeora.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Medir cuánto tarda el arranque y compararlo con el de un equipo similar. Revisar qué programas arrancan con el sistema y cuántos hay. Ver el uso de disco en los primeros minutos: si está al cien por ciento, el cuello de botella es el disco. Revisar el espacio libre y el estado de las actualizaciones pendientes.</dd>
+            <dt>Causa probable</dt>
+            <dd>Disco mecánico o disco lleno, exceso de programas de arranque, actualizaciones a medio instalar, o un servicio que espera una red que no responde.</dd>
+            <dt>Solución</dt>
+            <dd>Migrar a un disco de estado sólido, liberar espacio, quitar del arranque lo que no se usa, completar las actualizaciones, revisar los servicios que dependen de la red.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Imagen base con lo mínimo instalado; política de qué programas pueden quedar en el arranque; aviso cuando el disco pasa de cierto porcentaje de ocupación; revisar el arranque en el mantenimiento preventivo.</dd>
+          </dl>
+
+          <h3>El perfil del usuario no carga</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>La sesión entra con un escritorio vacío, sin los archivos ni la configuración habitual, o el sistema avisa de que cargó un perfil temporal.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar si el perfil original sigue en el disco y con qué nombre. Ver si el disco tiene espacio libre. Comprobar si hay un archivo de perfil bloqueado por otro proceso o por una copia en curso.</dd>
+            <dt>Causa probable</dt>
+            <dd>Perfil dañado por un apagado abrupto, disco lleno, permisos alterados, o un archivo del perfil bloqueado por una sincronización o un antivirus.</dd>
+            <dt>Solución</dt>
+            <dd>Copiar los datos del perfil original a un perfil nuevo, liberar espacio, corregir permisos o eliminar el bloqueo. Se evita «arreglar» el perfil editando el registro sin respaldo: se pierde más de lo que se gana.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Carpetas de usuario redirigidas a un servidor o sincronizadas, de modo que el equipo no sea el único lugar donde viven los archivos; apagados ordenados; espacio libre vigilado.</dd>
+          </dl>
+
+          <h3>Poco espacio y actualizaciones que no terminan</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Avisos de poco espacio en disco, actualizaciones que se quedan en el mismo porcentaje, o el sistema que se pone lento después de varios intentos fallidos.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar el espacio libre y qué ocupa: archivos temporales, copias anteriores del sistema, descargas, correo guardado en el equipo, caché de actualizaciones. Ver el estado de las actualizaciones y el registro de errores.</dd>
+            <dt>Causa probable</dt>
+            <dd>Disco pequeño para el uso real, archivos temporales acumulados, copias de seguridad locales que nadie limpia, o una actualización que quedó a medio aplicar.</dd>
+            <dt>Solución</dt>
+            <dd>Limpiar temporales y copias anteriores, mover datos a la red, ampliar el disco, y completar la actualización pendiente con el espacio necesario disponible.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Dimensionar el disco con margen para el sistema y las actualizaciones; limpieza programada; no guardar en el equipo lo que debe estar en el servidor; aviso cuando el espacio libre baja del veinte por ciento.</dd>
+          </dl>
+
+          <h3>La impresora no imprime</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El documento se envía y no sale. Puede quedar en cola, desaparecer, o el sistema mostrar la impresora como desconectada.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar en orden: que la impresora esté encendida y con papel, que esté en la red o conectada, la cola de impresión del equipo y la del servidor de impresión, el controlador instalado, y si otros usuarios imprimen normalmente. Imprimir una página de prueba desde el propio panel de la impresora separa el problema del equipo del de la impresora.</dd>
+            <dt>Causa probable</dt>
+            <dd>Trabajo bloqueado en la cola, controlador incorrecto o actualizado a la fuerza, dirección de red cambiada, impresora sin comunicación, o un trabajo corrupto que atasca la cola completa.</dd>
+            <dt>Solución</dt>
+            <dd>Vaciar la cola y reiniciar el servicio de impresión; reinstalar el controlador correcto para el modelo; fijar la dirección de la impresora con reserva; reiniciar la impresora si no responde.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Direcciones fijas por reserva para las impresoras; un solo servidor de impresión con los controladores homologados; no permitir que cada usuario instale el controlador que encuentre.</dd>
+          </dl>
+
+          <h3>La impresora imprime mal: atascos, manchas, líneas</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Atascos repetidos en el mismo lugar, manchas o líneas en la hoja, texto incompleto, o el papel sale arrugado.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Imprimir la página de estado interno de la impresora: si el defecto aparece ahí, el problema es del equipo y no del documento ni del controlador. Revisar el tipo y el estado del papel. En láser, revisar el tambor y el cartucho; en inyección, la cabeza de impresión y los inyectores.</dd>
+            <dt>Causa probable</dt>
+            <dd>Papel húmedo o de gramaje inadecuado, rodillos sucios o gastados, cartucho o tambor al final de su vida, o suciedad en el recorrido del papel.</dd>
+            <dt>Solución</dt>
+            <dd>Cambiar el papel y el tipo, limpiar los rodillos con paño sin pelusa, sustituir el consumible, ejecutar el ciclo de limpieza del equipo.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Papel guardado en lugar seco y del gramaje que el equipo admite; limpieza periódica según el volumen de impresión; llevar registro de consumibles para cambiarlos antes de que fallen.</dd>
+          </dl>
+
+          <h3>El periférico no responde</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Teclado, ratón, lector, cámara o memoria externa dejan de funcionar, o funcionan de forma intermitente. Puede afectar a todos los puertos o a uno solo.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar el periférico en otro equipo y otro periférico en el mismo puerto. Revisar si el sistema lo detecta. En concentradores, probar conectado directo al equipo. Revisar la administración de energía de los puertos.</dd>
+            <dt>Causa probable</dt>
+            <dd>Periférico dañado, cable o conector en mal estado, puerto desgastado, concentrador sin alimentación suficiente, o el sistema apagando el puerto para ahorrar energía.</dd>
+            <dt>Solución</dt>
+            <dd>Cambiar el cable, conectar directo al equipo, usar un concentrador con alimentación propia, desactivar el ahorro de energía del puerto, sustituir el periférico si falla en todos los equipos.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>No tirar de los cables para desconectar; concentradores con alimentación para varios dispositivos; no usar los puertos frontales para dispositivos que se mueven todo el día.</dd>
+          </dl>
+
+          <h3>El monitor no da imagen o da una resolución equivocada</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Pantalla negra con el equipo encendido, imagen que aparece y desaparece, o resolución y escala que no corresponden al monitor.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar el monitor y el cable en otro equipo. Revisar que el cable esté en la salida correcta. Comprobar la entrada seleccionada en el monitor. Ver si el sistema detecta el monitor y con qué resolución.</dd>
+            <dt>Causa probable</dt>
+            <dd>Cable defectuoso, entrada equivocada, monitor dañado, controlador de video sin instalar, o una configuración de resolución forzada que el monitor no admite.</dd>
+            <dt>Solución</dt>
+            <dd>Cambiar el cable, seleccionar la entrada correcta, instalar el controlador de video, ajustar la resolución a la nativa del monitor.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Cables de la longitud y el tipo adecuados; dejar la resolución en la nativa; fijar los cables para que no se muevan detrás del escritorio.</dd>
+          </dl>
+
+          <h3>El disco no arranca y la información es lo primero</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo no arranca y el usuario necesita los archivos que están en ese disco. Puede haber ruido mecánico o el disco simplemente no aparece.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Decidir primero el objetivo: recuperar los datos, no reparar el arranque. Conectar el disco a otro equipo como unidad secundaria, o arrancar con un sistema de prueba desde una unidad externa. Si hay ruido mecánico, detener: cada intento puede empeorar el daño.</dd>
+            <dt>Causa probable</dt>
+            <dd>Falla del disco, corrupción del sistema de archivos, o el propio sistema operativo dañado con los datos intactos.</dd>
+            <dt>Solución</dt>
+            <dd>Copiar los datos a otro medio antes de cualquier reparación. Con ruido mecánico o sin detección, acudir a un servicio de recuperación. Con los datos a salvo, se puede intentar reparar el arranque o reinstalar.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Respaldo de los datos del puesto, no solo del servidor; revisar la salud del disco antes de que falle; documentar qué información vive solo en el equipo, que suele ser más de la que se cree.</dd>
+          </dl>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Un disco que hace ruido mecánico no se diagnostica con más intentos: se copia lo que se pueda y se detiene. Insistir en arrancarlo es la forma más común de convertir una recuperación sencilla en una pérdida definitiva.</p>
+          </div>
+        </section>
+
+        <section id="upgrades">
+          <h2><span class="n">09</span>Reemplazo de componentes y mejoras</h2>
+
+          <p>Actualizar una pieza puede estirar la vida de un equipo varios años, siempre que el resto del conjunto acompañe. La cuenta es simple: si la mejora cuesta una fracción de un equipo nuevo y agrega dos años de servicio, conviene.</p>
+          <h3>Mejoras que casi siempre valen</h3>
+          <ul>
+            <li><strong>Disco a estado sólido.</strong> Es la mejora con más efecto por peso invertido en un equipo de oficina.</li>
+            <li><strong>Memoria, hasta el límite útil del uso.</strong> Ayuda cuando el equipo trabaja con muchas ventanas o programas a la vez.</li>
+            <li><strong>Fuente de calidad</strong> cuando la original ya falló o es insuficiente para la tarjeta gráfica.</li>
+            <li><strong>Batería nueva</strong> en un portátil cuyo resto sigue en buen estado.</li>
+          </ul>
+          <h3>Mejoras que rara vez valen</h3>
+          <ul>
+            <li><strong>Procesador o placa</strong> en un equipo de más de cinco años: arrastra memoria, fuente y a veces el gabinete.</li>
+            <li><strong>Tarjeta gráfica</strong> en un equipo de oficina: no cambia la experiencia diaria.</li>
+            <li><strong>Actualizar un portátil</strong> cuyo teclado, bisagras y carcasa ya están gastados: se invierte en un equipo que se va a desarmar igual.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Antes de comprar una mejora, verificar que el equipo la admita y que la garantía lo permita. Abrir un equipo en garantía por una mejora menor puede costar la garantía completa.</p>
+          </div>
+        
+        </section>
+
+        <section id="portatiles">
+          <h2><span class="n">10</span>Portátiles: lo que cambia</h2>
+
+          <p>El portátil concentra más riesgo que el equipo de escritorio: se mueve, se golpea, se calienta y tiene piezas que no se reemplazan con facilidad.</p>
+          <h3>Lo que se puede mantener</h3>
+          <ul>
+            <li><strong>Batería</strong>, cuando el modelo permite abrir la tapa inferior y hay repuesto disponible.</li>
+            <li><strong>Disco y memoria</strong>, en los modelos que aún los exponen. Cada vez más equipos los tienen soldados: eso se verifica antes de comprar.</li>
+            <li><strong>Limpieza del sistema de enfriamiento</strong>, que es la intervención que más alarga la vida útil.</li>
+            <li><strong>Cargador</strong>, que falla más de lo que se reconoce y produce síntomas confusos de batería.</li>
+          </ul>
+          <h3>Lo que no se repara</h3>
+          <p>Bisagras y carcasa rara vez se reemplazan de forma económica. Un portátil con la carcasa partida suele ser candidato a reemplazo, no a reparación.</p>
+          <h3>Hábitos que alargan la vida</h3>
+          <p>No usarlo sobre superficies que tapen la ventilación, no dejarlo conectado permanentemente al cargador si la batería ya está llena, y transportarlo en una funda rígida. Son tres cosas que no cuestan nada y evitan la mayoría de las fallas prematuras.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Al comprar portátiles, revisar si el modelo permite cambiar disco, memoria y batería. Esa decisión define si el equipo dura tres años o cinco.</p>
+          </div>
+        
+        </section>
+
+        <section id="electrico">
+          <h2><span class="n">11</span>Red eléctrica y protección</h2>
+
+          <p>La calidad de la energía explica una parte de las fallas que se atribuyen a los equipos. Un corte breve, una variación de tensión o una descarga por falta de puesta a tierra acortan la vida de fuentes y discos.</p>
+          <h3>Qué se necesita</h3>
+          <ul>
+            <li><strong>Puesta a tierra</strong> en la instalación. Sin ella, la protección contra descargas no funciona y aparecen fallas difíciles de explicar.</li>
+            <li><strong>Respaldo de energía</strong> para servidores, equipos de red y puestos críticos. Da tiempo a guardar y apagar de forma ordenada.</li>
+            <li><strong>Regulador</strong> para equipos sensibles cuando la red eléctrica es inestable.</li>
+            <li><strong>Revisión de baterías</strong> del respaldo: una batería agotada convierte el equipo en un adorno que solo ocupa espacio.</li>
+          </ul>
+          <h3>Qué se conecta al respaldo</h3>
+          <p>Servidor, switch, firewall y el puesto desde donde se administra. No hace falta respaldar la impresora ni los equipos que no están trabajando; la autonomía se calcula con lo que realmente importa.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Un respaldo de energía sin prueba de autonomía es una promesa sin sustento. Conviene probarlo una vez al año: desconectar la entrada y medir cuánto tiempo sostiene la carga real.</p>
+          </div>
+        
+        </section>
+
+        <section id="costo">
+          <h2><span class="n">12</span>Reparar o reemplazar: el criterio de costo-beneficio</h2>
+
+          <p>La decisión se toma con números, no con cariño por el equipo. El indicador útil es el costo por año de servicio esperado, y la comparación se hace contra un equipo nuevo con garantía.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Situación</th><th>Criterio</th><th>Decisión habitual</th></tr></thead>
+              <tbody>
+                <tr><td>Falla menor en equipo de menos de tres años</td><td>Reparación con repuesto disponible y garantía vigente</td><td>Reparar</td></tr>
+                <tr><td>Disco degradado en equipo de cuatro a cinco años</td><td>Cambio de disco a estado sólido, con respaldo previo</td><td>Reparar y estirar dos años</td></tr>
+                <tr><td>Placa o procesador en equipo de más de cinco años</td><td>Costo de reparación cercano al 50 % de un equipo nuevo</td><td>Reemplazar</td></tr>
+                <tr><td>Portátil con carcasa y bisagras dañadas</td><td>Repuestos escasos y costo alto</td><td>Reemplazar</td></tr>
+                <tr><td>Equipo que ya no rinde para su tarea</td><td>Sigue funcionando pero frena el trabajo</td><td>Rotar a tarea menor o reemplazar</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Los costos que no se ven</h3>
+          <p>Al comparar conviene sumar lo que no aparece en la factura: horas de trabajo perdidas, traslados, repuestos demorados y el riesgo de perder información. Un equipo que se repara tres veces en un año ya está diciendo algo.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Si la reparación supera la mitad del valor de un equipo equivalente nuevo, o si el equipo ya cumplió su vida útil, se reemplaza. La reparación se reserva para equipos con años por delante.</p>
+          </div>
+        
+        </section>
+
+        <section id="entrega">
+          <h2><span class="n">13</span>Qué se entrega al cliente</h2>
+
+          <ul>
+            <li><strong>Inventario de equipos</strong> con usuario, fecha de compra, garantía, estado y vida útil estimada.</li>
+            <li><strong>Plan de mantenimiento</strong> con calendario, alcance y responsable.</li>
+            <li><strong>Registro de intervenciones</strong> por equipo, con hallazgos y recomendaciones.</li>
+            <li><strong>Recomendación de reemplazo</strong> a doce meses, con prioridades y costo estimado.</li>
+            <li><strong>Procedimiento de baja</strong> con borrado seguro y destino de componentes.</li>
+          </ul>
+        
+        </section>
+
+        <section id="preguntas">
+          <h2><span class="n">14</span>Preguntas frecuentes</h2>
+
+          <div class="faq">
+            <details>
+              <summary>¿Cada cuánto se limpia un equipo?</summary>
+              <div class="ans"><p>Una o dos veces al año en oficina cerrada; cada tres o cuatro meses en ambientes con polvo, talleres o plantas. Lo que decide es la temperatura y el ruido: si el ventilador trabaja más que antes, ya toca.</p></div>
+            </details>
+            <details>
+              <summary>¿Un equipo armado es mejor que uno de marca?</summary>
+              <div class="ans"><p>Depende de quién lo arme y del soporte que se necesite. El armado permite ajustar la configuración y elegir piezas; el de marca ofrece garantía única y repuestos disponibles. En una organización con soporte técnico propio, el armado suele rendir más por el mismo dinero.</p></div>
+            </details>
+            <details>
+              <summary>¿Cuánto dura un disco de estado sólido?</summary>
+              <div class="ans"><p>Más que la vida útil del equipo en uso de oficina. Lo que lo acorta es escribir mucho de forma constante —bases de datos, grabación de video— o trabajar con el disco casi lleno. Vigilar el indicador de salud y el espacio libre es suficiente.</p></div>
+            </details>
+            <details>
+              <summary>¿Conviene comprar equipos usados?</summary>
+              <div class="ans"><p>Puede convenir para puestos de consulta o tareas livianas, si se revisa el estado del disco, la batería y se cambia a estado sólido. No conviene para servidores ni para equipos de trabajo principal: sin garantía, la falla se paga completa.</p></div>
+            </details>
+            <details>
+              <summary>¿Qué hago con los equipos dados de baja?</summary>
+              <div class="ans"><p>Borrar los datos de forma segura antes de cualquier otra cosa; después, reutilizar como equipo secundario, donar o entregar a un gestor de residuos electrónicos. El disco se destruye o se borra con herramienta específica, no con un formateo rápido.</p></div>
+            </details>
+          </div>
+        
+        </section>
+
+        <nav class="docnav" aria-label="Documentos del sitio">
+          <a href="soporte.html"><span class="lbl">Anterior</span>Soporte a usuarios</a>
+          <span></span>
+        </nav>
+      </article>
+    </div>
+  </div>
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <p class="ftr-note">Material elaborado por Ricardo Sánchez Daniel. La información es de su autoría y queda reservada; para utilizarla, reproducirla o modificarla hay que pedir autorización a <a href="mailto:quemadera@gmail.com">quemadera@gmail.com</a>.</p>
+    <p class="ftr-meta">© 2026 Ricardo Sánchez Daniel · <a href="index.html#indice">Índice</a> · <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a></p>
+  </div>
+</footer>
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  if (!sections.length) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var mark = window.scrollY + 120;
+    var current = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= mark) { current = sections[i]; }
+    }
+    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) {
+      current = sections[sections.length - 1];
+    }
+    links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + current.id); });
+  }
+  function onScroll(){ if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+<script src="theme.js" defer></script>
+</body>
+</html>

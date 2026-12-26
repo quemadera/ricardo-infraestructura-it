@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<script>
+  /* Fija el tema antes de pintar para que no haya parpadeo al cargar. */
+  (function () {
+    try {
+      var elegido = localStorage.getItem('tema');
+      var sistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var oscuro = elegido ? elegido === 'oscuro' : !!sistema;
+      document.documentElement.setAttribute('data-theme', oscuro ? 'dark' : 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && oscuro) meta.setAttribute('content', '#121c22');
+    } catch (e) {}
+  })();
+</script>
+<title>Virtualización: Proxmox VE, Hyper-V y contenedores — Ricardo Sánchez Daniel</title>
+<meta name="description" content="Qué es virtualizar, tipos de hipervisor, Proxmox VE como base, Hyper-V explicado, contenedores, almacenamiento, redes, clúster, alta disponibilidad, respaldos y fallas típicas.">
+<link rel="canonical" href="https://ricardo-infraestructura-it.pages.dev/virtualizacion.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Virtualización: Proxmox VE, Hyper-V y contenedores — Ricardo Sánchez Daniel">
+<meta property="og:description" content="Qué es virtualizar, tipos de hipervisor, Proxmox VE como base, Hyper-V explicado, contenedores, almacenamiento, redes, clúster, alta disponibilidad, respaldos y fallas típicas.">
+<meta property="og:locale" content="es_EC">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html"><b>Ricardo Sánchez Daniel</b><span>Infraestructura IT</span></a>
+    <nav class="hdr-nav" aria-label="Principal">
+      <a href="index.html#indice">Índice</a>
+      <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4 8.7 8.7 0 1 0 20.6 14.7Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Ruta"><a href="index.html#indice">Índice</a><span>/</span><span>Virtualización</span></nav>
+      <p class="eyebrow">Hipervisores y máquinas virtuales</p>
+      <h1>Virtualización de servidores</h1>
+      <p>Un hipervisor permite ejecutar varios servidores sobre un mismo equipo físico, cada uno aislado del resto y con su propio sistema operativo. Bien usado, reduce hardware, acelera la recuperación y ordena el crecimiento. Mal usado, concentra todos los servicios en una sola máquina que nadie respaldó.</p>
+      <p>Este documento toma Proxmox VE como base porque es la opción que mejor equilibra costo, funciones y facilidad de administración en una organización pequeña o mediana. Hyper-V se explica aparte y con calma, porque aparece en casi toda empresa con licencias de Windows Server y conviene entenderlo bien antes de descartarlo.</p>
+      <div class="meta">
+        <span class="pill">Proxmox VE</span><span class="pill">Hyper-V</span><span class="pill">KVM · LXC</span><span class="pill">Almacenamiento</span><span class="pill">Clúster y HA</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc">
+    <div class="wrap doc-grid">
+      <nav class="toc" aria-label="Contenido del documento" id="toc">
+        <h2>Contenido</h2>
+        <ol>
+          <li><a href="#que-es">Qué es virtualizar</a></li>
+          <li><a href="#tipos">Tipos de hipervisor</a></li>
+          <li><a href="#proxmox">Proxmox VE como base</a></li>
+          <li><a href="#instalacion">Instalación de un nodo</a></li>
+          <li><a href="#hyper-v">Hyper-V explicado</a></li>
+          <li><a href="#vmware-xen">VMware y Xen</a></li>
+          <li><a href="#contenedores">Contenedores: LXC y Docker</a></li>
+          <li><a href="#almacenamiento">Almacenamiento y redes</a></li>
+          <li><a href="#operacion">Operación diaria</a></li>
+          <li><a href="#cluster">Clúster y alta disponibilidad</a></li>
+          <li><a href="#respaldos">Respaldos de máquinas virtuales</a></li>
+          <li><a href="#fallas">Fallas típicas</a></li>
+          <li><a href="#entrega">Qué se entrega al cliente</a></li>
+          <li><a href="#preguntas">Preguntas frecuentes</a></li>
+        </ol>
+      </nav>
+
+      <article class="prose">
+        <details class="toc-mobile">
+          <summary>Contenido del documento</summary>
+          <ol>
+            <li><a href="#que-es">Qué es virtualizar</a></li>
+            <li><a href="#tipos">Tipos de hipervisor</a></li>
+            <li><a href="#proxmox">Proxmox VE como base</a></li>
+            <li><a href="#instalacion">Instalación de un nodo</a></li>
+            <li><a href="#hyper-v">Hyper-V explicado</a></li>
+            <li><a href="#vmware-xen">VMware y Xen</a></li>
+            <li><a href="#contenedores">Contenedores: LXC y Docker</a></li>
+            <li><a href="#almacenamiento">Almacenamiento y redes</a></li>
+            <li><a href="#operacion">Operación diaria</a></li>
+            <li><a href="#cluster">Clúster y alta disponibilidad</a></li>
+            <li><a href="#respaldos">Respaldos de máquinas virtuales</a></li>
+            <li><a href="#fallas">Fallas típicas</a></li>
+            <li><a href="#entrega">Qué se entrega al cliente</a></li>
+            <li><a href="#preguntas">Preguntas frecuentes</a></li>
+          </ol>
+        </details>
+
+        <section id="que-es">
+          <h2><span class="n">01</span>Qué es virtualizar y qué problema resuelve</h2>
+
+          <p>Virtualizar es separar el servidor lógico del servidor físico. Sobre un equipo —el <em>host</em>— corre una capa de software, el hipervisor, que reparte procesador, memoria, disco y red entre varias máquinas virtuales —los <em>huéspedes</em>—. Cada huésped cree tener su propio hardware, instala su sistema operativo y se administra como si fuera un equipo independiente.</p>
+          <p>El problema que resuelve es de orden práctico. Sin virtualización, cada servicio pide su propio equipo: uno para el controlador de dominio, otro para archivos, otro para la aplicación de facturación, otro para el sistema de la bodega. Son cuatro máquinas encendidas al 10 % de su capacidad, cuatro fuentes de calor, cuatro respaldos distintos y cuatro cosas que actualizar. Con virtualización, esos mismos cuatro servicios viven en un host y el hardware se aprovecha de verdad.</p>
+          <h3>Lo que se gana</h3>
+          <ul>
+            <li><strong>Consolidación.</strong> Menos equipos, menos consumo, menos puntos de falla física que atender.</li>
+            <li><strong>Aislamiento.</strong> Un servicio comprometido o mal actualizado no arrastra a los demás; cada huésped tiene su propio sistema.</li>
+            <li><strong>Recuperación rápida.</strong> Una máquina virtual es un conjunto de archivos: se respalda completa y se restaura en minutos, en el mismo host o en otro.</li>
+            <li><strong>Pruebas sin riesgo.</strong> Se puede levantar una copia de un servidor de producción para probar una actualización antes de aplicarla.</li>
+          </ul>
+          <h3>Lo que se paga</h3>
+          <p>La virtualización concentra el riesgo. Si el host se detiene, se detienen todos los servicios que contiene. Por eso un entorno virtualizado serio no es solo un host con máquinas encima: incluye respaldo probado, un plan de recuperación y, cuando la operación no admite pausas, un segundo host con capacidad para recibir las máquinas del primero.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Un solo host con diez máquinas virtuales y sin respaldo verificado es más frágil que diez equipos físicos. La virtualización no reduce el riesgo por sí sola: lo traslada del hardware al diseño.</p>
+          </div>
+          <h3>Cuándo no hace falta</h3>
+          <p>Con dos o tres servicios y un solo equipo, virtualizar agrega una capa que hay que aprender y mantener. Ahí conviene un servidor físico bien administrado y respaldado. La virtualización empieza a pagar cuando hay cuatro o más servicios, cuando se necesita levantar entornos de prueba, o cuando el hardware disponible ya no alcanza para un equipo por servicio.</p>
+        
+        </section>
+
+        <section id="tipos">
+          <h2><span class="n">02</span>Tipos de hipervisor y qué cambia entre ellos</h2>
+
+          <p>La diferencia entre hipervisores no es de marca sino de arquitectura, y de ahí salen las consecuencias prácticas: rendimiento, compatibilidad de hardware, respaldo y forma de administrar.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tipo</th><th>Cómo funciona</th><th>Qué implica en la práctica</th></tr></thead>
+              <tbody>
+                <tr><td>Tipo 1, nativo</td><td>El hipervisor es el sistema operativo del equipo. Corre directamente sobre el hardware: Proxmox VE, Hyper-V Server, ESXi, Xen.</td><td>Mejor rendimiento y control del hardware. Se administra por interfaz web o consola remota, no como un escritorio.</td></tr>
+                <tr><td>Tipo 2, hospedado</td><td>Corre como un programa dentro de un sistema operativo anfitrión: VirtualBox, VMware Workstation.</td><td>Sirve para laboratorios y pruebas en un equipo de escritorio. No es la base recomendable para producción.</td></tr>
+                <tr><td>Contenedores</td><td>No simulan hardware: comparten el núcleo del host y aíslan procesos y sistemas de archivos. LXC, Docker.</td><td>Muy livianos y rápidos de arrancar. El aislamiento es menor que el de una máquina virtual y el sistema base es el del host.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Qué se elige primero</h3>
+          <p>La decisión de fondo es si el servicio necesita un sistema operativo completo y propio —entonces máquina virtual— o si basta con un proceso aislado —entonces contenedor—. Los servicios de infraestructura clásicos, como un controlador de dominio, un servidor de archivos o una base de datos de línea de negocio, van en máquina virtual: necesitan su propio núcleo, sus propios controladores y su propio ciclo de actualización.</p>
+          <p>Los servicios web, las herramientas internas y las piezas pequeñas de una aplicación se prestan mejor a contenedores, sobre todo cuando hay que actualizarlas con frecuencia.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Si el servicio se documenta como «un servidor con su sistema operativo», va en máquina virtual. Si se documenta como «una aplicación que se despliega», se puede pensar en contenedor. Mezclar los dos criterios sin decidirlos es lo que produce entornos que nadie sabe restaurar.</p>
+          </div>
+        
+        </section>
+
+        <section id="proxmox">
+          <h2><span class="n">03</span>Proxmox VE: qué es y de qué está hecho</h2>
+
+          <p>Proxmox VE es una distribución de GNU/Linux, basada en Debian, que integra dos tecnologías de virtualización y las administra desde una interfaz web: KVM para máquinas virtuales completas y LXC para contenedores. Es software libre, se instala desde una imagen ISO y no requiere licencia por núcleo ni por máquina virtual.</p>
+          <p>Lo que la hace adecuada para una organización pequeña o mediana no es solo el precio. Es que reúne en un mismo lugar las máquinas virtuales, los contenedores, el almacenamiento, las redes, los respaldos programados y la migración entre nodos. Eso evita el rompecabezas de tres herramientas distintas que no se hablan entre sí.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Pieza</th><th>Qué es</th><th>Para qué se usa en la práctica</th></tr></thead>
+              <tbody>
+                <tr><td>Nodo</td><td>Un servidor físico con Proxmox VE instalado.</td><td>Es la unidad que se une a un clúster y la que se vigila por capacidad.</td></tr>
+                <tr><td>KVM</td><td>Virtualización completa por hardware, integrada en el núcleo Linux.</td><td>Servidores con sistema operativo propio: Windows Server, distribuciones Linux, appliances.</td></tr>
+                <tr><td>LXC</td><td>Contenedores de sistema, con su propio sistema de archivos y procesos aislados.</td><td>Servicios livianos: DNS secundario, servidor web interno, herramientas de monitoreo.</td></tr>
+                <tr><td>Almacenamiento local</td><td>Discos del propio nodo: directorio, LVM, LVM-thin, ZFS.</td><td>Rápido y sencillo; obliga a que el respaldo salga del equipo.</td></tr>
+                <tr><td>Almacenamiento compartido</td><td>NFS, iSCSI, Ceph.</td><td>Necesario para migrar máquinas encendidas y para alta disponibilidad entre nodos.</td></tr>
+                <tr><td>vmbr0 y bridges</td><td>Puentes de red virtuales sobre las tarjetas físicas.</td><td>Conectan las máquinas a la red local, con o sin VLAN por huésped.</td></tr>
+                <tr><td>Plantillas</td><td>Máquinas o contenedores preparados que se clonan.</td><td>Instalar un servidor nuevo en minutos con la configuración base ya aplicada.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Sobre la suscripción</h3>
+          <p>Proxmox VE funciona completo sin suscripción; el repositorio de empresa requiere una, y el repositorio comunitario no. Para producción conviene decidir con claridad cuál se usa, porque de eso depende de dónde llegan las actualizaciones y cómo se atienden los incidentes. Mezclar repositorios en un mismo nodo es una fuente clásica de fallas al actualizar.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Un nodo con el repositorio de empresa sin suscripción activa deja de recibir actualizaciones sin avisar de forma evidente. Antes de poner producción encima, comprobar que la actualización funciona y que el nodo reinicia sin errores.</p>
+          </div>
+        
+        </section>
+
+        <section id="instalacion">
+          <h2><span class="n">04</span>Instalación y configuración inicial de un nodo</h2>
+
+          <p>La instalación de Proxmox VE toma menos de una hora. Lo que decide la estabilidad del entorno son las decisiones que se toman en esa hora: nombre, direccionamiento, almacenamiento y repositorios.</p>
+          <h3>Requisitos y decisiones previas</h3>
+          <ul>
+            <li><strong>Procesador con virtualización por hardware activada</strong> en el firmware del equipo. Sin eso, las máquinas virtuales de 64 bits no arrancan.</li>
+            <li><strong>Memoria suficiente para el host y para la suma de huéspedes.</strong> El host necesita su parte; el resto se reparte. Sobrecomprometer memoria es la causa más común de máquinas que se congelan.</li>
+            <li><strong>Discos definidos por función.</strong> Uno para el sistema y otro para las máquinas es lo recomendable; en ZFS, dos discos en espejo evitan perder todo por un disco.</li>
+            <li><strong>Nombre completo y dirección fija.</strong> El nodo se identifica con un nombre tipo <code>pve01.empresa.local</code> y una IP fija fuera del rango de DHCP. Cambiar esto después, con máquinas encima, es un dolor innecesario.</li>
+            <li><strong>Acceso físico o consola remota.</strong> Si la red del nodo se cae, hay que poder entrar sin depender de la red.</li>
+          </ul>
+          <h3>Primeros pasos después de instalar</h3>
+          <ul>
+            <li>Entrar a la interfaz web por el puerto de administración y crear las cuentas de administración nominativas, no compartidas.</li>
+            <li>Definir el almacenamiento: dónde viven los discos de las máquinas, dónde las copias y con qué formato.</li>
+            <li>Revisar la configuración de red: puente, dirección del host, puerta de enlace y DNS.</li>
+            <li>Configurar los repositorios de actualización y aplicar las actualizaciones pendientes antes de crear la primera máquina.</li>
+            <li>Programar el respaldo desde el primer día, no cuando ya hay algo que perder.</li>
+          </ul>
+          <h3>La primera máquina virtual</h3>
+          <p>Conviene que la primera máquina no sea crítica: sirve para comprobar que el almacenamiento, la red y el acceso funcionan. Se crea con el ISO correspondiente, se le asigna memoria y disco, se conecta al puente de red y se verifica que tenga salida a internet y que sea alcanzable desde la red local. Si eso funciona, el entorno está listo para recibir servicios reales.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de mover el primer servicio de producción a la plataforma nueva, restaurar una máquina desde su respaldo en el entorno nuevo. Ese ensayo es lo que demuestra que el diseño sirve; lo demás es confianza.</p>
+          </div>
+        
+        </section>
+
+        <section id="hyper-v">
+          <h2><span class="n">05</span>Hyper-V: cómo se usa de verdad</h2>
+
+          <p>Hyper-V es el hipervisor de Microsoft y viene incluido en Windows Server. En muchas empresas ya está pagado dentro de la licencia, y por eso aparece como la opción natural. Entenderlo bien evita dos errores frecuentes: usarlo como si fuera un programa de escritorio, y creer que la licencia cubre todo lo que se va a ejecutar.</p>
+          <h3>Cómo está armado</h3>
+          <p>Al habilitar el rol de Hyper-V, Windows Server pasa a ser el administrador del hardware y el sistema que se ve en la consola es, en realidad, una máquina virtual de administración. Sobre esa base se crean las demás máquinas virtuales y se administran con el Administrador de Hyper-V o con las herramientas de administración remota.</p>
+          <ul>
+            <li><strong>Conmutador virtual.</strong> Equivale al puente de red: conecta las máquinas a la tarjeta física, a una red interna aislada o a una red privada solo entre huéspedes.</li>
+            <li><strong>Discos virtuales.</strong> Archivos con formato propio que crecen según su tipo. El disco de tamaño fijo rinde mejor; el dinámico ahorra espacio.</li>
+            <li><strong>Puntos de control.</strong> Son estados guardados de la máquina, útiles antes de un cambio. No son respaldos: viven en el mismo almacenamiento que la máquina y, si ese almacenamiento falla, se pierden con ella.</li>
+            <li><strong>Integración con el huésped.</strong> Servicios que permiten apagar la máquina de forma ordenada, sincronizar la hora y copiar archivos. En Linux requieren instalar componentes adicionales.</li>
+          </ul>
+          <h3>Licenciamiento, en simple</h3>
+          <p>La licencia de Windows Server se cuenta por núcleos del equipo físico y habilita un número de sistemas operativos invitados: las ediciones Standard permiten dos instancias y las ediciones Datacenter permiten un número no limitado en el mismo host. Un servidor con diez máquinas virtuales Windows sobre licencias Standard necesita, además del host, las licencias de cada invitado. Es el punto donde muchos diseños se caen al hacer números, y conviene calcularlo antes de decidir, no después.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Virtualizar servidores Windows no reduce el costo de licencias por sí solo: lo redistribuye. Antes de consolidar, contar las instancias que se van a ejecutar y comparar Standard contra Datacenter con el número real de máquinas.</p>
+          </div>
+          <h3>Cuándo conviene Hyper-V</h3>
+          <ul>
+            <li>Cuando la organización ya tiene licencias de Windows Server y un equipo familiarizado con las herramientas de Microsoft.</li>
+            <li>Cuando se busca administración desde Windows y no se quiere introducir otra plataforma.</li>
+            <li>Cuando el respaldo y el monitoreo ya están resueltos con herramientas que hablan con Microsoft.</li>
+          </ul>
+          <p>Cuando no hay licencias previas, cuando el entorno es mayoritariamente Linux o cuando se quiere evitar el conteo de instancias, Proxmox VE suele salir más simple y más barato. Ninguna de las dos opciones es mejor en abstracto: depende de lo que ya existe.</p>
+        
+        </section>
+
+        <section id="vmware-xen">
+          <h2><span class="n">06</span>VMware y Xen: cuándo aparecen</h2>
+
+          <p>VMware y Xen no son opciones descartables: son plataformas serias que aparecen en empresas donde ya hay una inversión hecha. Lo que conviene saber es en qué situación tiene sentido cada una y qué implica quedarse.</p>
+          <h3>VMware</h3>
+          <p>Durante años fue el estándar de la virtualización empresarial: ESXi como hipervisor y vSphere como plataforma de administración, con herramientas maduras de clonación, migración en vivo, alta disponibilidad y respaldo. Su punto débil es el costo y la complejidad de las licencias, que en los últimos años cambió de modelo y obligó a muchas organizaciones a revisar su renovación.</p>
+          <p>Se mantiene cuando hay una granja consolidada, personal certificado en la plataforma y procesos que dependen de sus herramientas. Migrar por gusto no se justifica; migrar porque la renovación dejó de tener sentido económico sí.</p>
+          <h3>Xen</h3>
+          <p>Xen es un hipervisor de tipo 1 con larga historia en proveedores de servicios y en plataformas de escritorio virtual. En la práctica se encuentra en dos formas: como base de productos derivados —XCP-ng es el más conocido— y dentro de soluciones de virtualización de escritorios. Su administración exige más consola y menos clics que Proxmox VE.</p>
+          <p>Aparece cuando se necesita una plataforma libre con aislamiento fuerte, o cuando la organización ya viene de un entorno Xen y quiere continuidad. Para un entorno nuevo, sin historia previa, rara vez es la primera opción.</p>
+          <h3>Cómo se decide</h3>
+          <ul>
+            <li><strong>Qué hay hoy.</strong> Cambiar de plataforma implica migrar máquinas, rehacer respaldos y capacitar a quien administra. Ese costo se compara contra lo que se gana.</li>
+            <li><strong>Quién lo va a administrar.</strong> La mejor plataforma es la que la persona a cargo puede operar sin depender de un tercero para cada cambio.</li>
+            <li><strong>Cómo se recupera.</strong> Si el respaldo y la restauración están resueltos en la plataforma actual, ese es un argumento fuerte para quedarse.</li>
+          </ul>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Ninguna plataforma se elige por su lista de funciones. Se elige por la combinación de lo que hay que ejecutar, quién lo administra y qué tan rápido se puede volver atrás si algo falla.</p>
+          </div>
+        
+        </section>
+
+        <section id="contenedores">
+          <h2><span class="n">07</span>Contenedores: LXC y Docker</h2>
+
+          <p>Un contenedor no simula hardware: comparte el núcleo del sistema anfitrión y aísla lo que corre adentro —procesos, red, sistema de archivos—. Por eso arranca en segundos y consume una fracción de lo que consume una máquina virtual. La contraparte es que el aislamiento es menor y que la base del sistema es la del host.</p>
+          <h3>LXC, que ya viene con Proxmox</h3>
+          <p>LXC es un contenedor de sistema: tiene su propio conjunto de archivos, sus usuarios y sus servicios, y se administra casi como una máquina virtual pequeña. Proxmox VE lo integra en la misma interfaz, con plantillas de distribuciones listas para descargar. Es la opción natural para servicios internos livianos: un DNS secundario, un servidor de monitoreo, una herramienta de inventario, un proxy interno.</p>
+          <h3>Docker, para aplicaciones</h3>
+          <p>Docker empaqueta una aplicación con sus dependencias en una imagen que se ejecuta igual en cualquier parte. Es la herramienta habitual cuando se despliega software moderno, y en Proxmox se usa dentro de una máquina virtual: el contenedor necesita un núcleo Linux propio del huésped, y montarlo directamente en el host complica el aislamiento y las actualizaciones.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Criterio</th><th>Máquina virtual</th><th>Contenedor</th></tr></thead>
+              <tbody>
+                <tr><td>Aislamiento</td><td>Fuerte: núcleo y controladores propios.</td><td>Menor: comparte el núcleo del anfitrión.</td></tr>
+                <tr><td>Arranque</td><td>Decenas de segundos.</td><td>Segundos o menos.</td></tr>
+                <tr><td>Consumo</td><td>Memoria y disco reservados para un sistema completo.</td><td>Muy bajo; se reparte el núcleo.</td></tr>
+                <tr><td>Sistema operativo</td><td>Cualquiera: Windows, Linux, appliances.</td><td>El del anfitrión o compatible con su núcleo.</td></tr>
+                <tr><td>Actualización</td><td>Como un equipo: su propio ciclo.</td><td>Se reconstruye desde la imagen.</td></tr>
+                <tr><td>Uso típico</td><td>Identidad, archivos, base de datos, aplicaciones de línea de negocio.</td><td>Servicios web internos, herramientas, piezas de una aplicación.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Un contenedor no protege de una falla del núcleo del anfitrión. Si dos servicios exigen niveles distintos de aislamiento, o uno de ellos se expone a internet, van en máquinas virtuales separadas, no en contenedores del mismo host.</p>
+          </div>
+        
+        </section>
+
+        <section id="almacenamiento">
+          <h2><span class="n">08</span>Almacenamiento y redes en el hipervisor</h2>
+
+          <p>La mayor parte de los problemas de un entorno virtualizado no vienen de la virtualización sino de dos cosas: el almacenamiento y la red. Son las dos piezas que hay que entender antes de poner servicios encima.</p>
+          <h3>Almacenamiento: lo que hay que decidir</h3>
+          <ul>
+            <li><strong>Dónde viven los discos.</strong> Local en el nodo, en un arreglo de discos del propio equipo, o en un almacenamiento compartido por red. Lo compartido es lo que permite mover máquinas encendidas entre nodos.</li>
+            <li><strong>Aprovisionamiento fino.</strong> Los discos crecen según se usan. Ahorra espacio y es la causa de quedarse sin disco sin haberlo notado: el total asignado puede superar la capacidad real.</li>
+            <li><strong>Rendimiento real.</strong> Un disco mecánico con diez máquinas virtuales encima se convierte en el cuello de botella de todo el entorno. El almacenamiento con estado sólido dejó de ser un lujo cuando se consolidan servidores.</li>
+            <li><strong>Instantáneas.</strong> Sirven para volver atrás en minutos, antes de un cambio. No son respaldos: dependen del mismo almacenamiento y crecen hasta llenar el disco.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Una instantánea olvidada es una bomba de tiempo. Consume espacio cada día y, cuando el almacenamiento se llena, el huésped se detiene y la recuperación deja de ser trivial. Debe haber una revisión periódica de instantáneas y una política de cuánto tiempo puede vivir una.</p>
+          </div>
+          <h3>Red: puentes, VLAN y agregación</h3>
+          <p>Cada máquina virtual recibe una tarjeta de red virtual conectada a un puente. Ese puente, a su vez, se conecta a una o varias tarjetas físicas del host. Con VLAN se puede dar a cada huésped su propia red lógica sin tender cable nuevo: el servidor de archivos en una VLAN, la aplicación de negocio en otra, los equipos de invitados en una tercera.</p>
+          <p>Cuando hay dos o más tarjetas físicas, se pueden agregar para sumar ancho de banda y tolerar la falla de una. Es la misma lógica que en cualquier servidor: la red del hipervisor no debería ser un solo cable.</p>
+          <h3>Capacidad: la cuenta que se hace antes</h3>
+          <p>Antes de consolidar conviene sumar lo que consumen hoy los servicios: procesador en hora pico, memoria real usada y disco escrito por segundo. El host debe quedar con margen para absorber una falla y para crecer. Un host al 90 % de memoria no tiene espacio para recibir las máquinas de otro nodo el día que haga falta.</p>
+        
+        </section>
+
+        <section id="operacion">
+          <h2><span class="n">09</span>Operación diaria del host</h2>
+
+          <p>Un hipervisor se administra como cualquier servidor crítico: con rutina, registro y margen. Lo que cambia es la escala del impacto: una actualización mal aplicada en el host afecta a todas las máquinas que contiene.</p>
+          <h3>Rutina mínima</h3>
+          <ul>
+            <li><strong>Diario:</strong> revisar que las máquinas programadas estén encendidas, que los respaldos de la noche hayan terminado y que el almacenamiento tenga espacio libre.</li>
+            <li><strong>Semanal:</strong> revisar alertas, consumo de memoria y procesador por máquina, y confirmar que no hay instantáneas antiguas.</li>
+            <li><strong>Mensual:</strong> aplicar actualizaciones del host en ventana acordada, revisar capacidad y probar la restauración de una máquina.</li>
+            <li><strong>Trimestral:</strong> revisar el inventario de máquinas contra lo que la organización cree que tiene, y retirar las que ya nadie usa.</li>
+          </ul>
+          <h3>Plantillas y orden</h3>
+          <p>Una plantilla es una máquina preparada —actualizaciones aplicadas, agentes instalados, configuración base— que se clona para crear servidores nuevos. Reduce el tiempo de instalación y, sobre todo, evita que cada servidor nuevo nazca distinto. La plantilla se actualiza cada cierto tiempo, igual que cualquier otro componente.</p>
+          <h3>Qué se documenta</h3>
+          <p>Del entorno virtualizado hay que dejar por escrito: qué máquina ejecuta qué servicio, con cuánta memoria y disco, en qué almacenamiento, qué respaldo tiene y quién la administra. Esa ficha es lo que permite recuperar el entorno cuando la persona que lo armó ya no está.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Si una máquina virtual no aparece en ninguna ficha ni en ninguna hoja de inventario, hoy nadie sabe qué pasa si se detiene. Ese es el primer trabajo, antes de cualquier mejora.</p>
+          </div>
+        
+        </section>
+
+        <section id="cluster">
+          <h2><span class="n">10</span>Clúster, alta disponibilidad y migración</h2>
+
+          <p>Un clúster es un conjunto de nodos que se administran como una sola plataforma: las máquinas pueden moverse de un nodo a otro y, si un nodo falla, las que estaban en él pueden levantarse en otro. Es la respuesta a la fragilidad del host único, y también la parte del diseño donde se cometen los errores más caros.</p>
+          <h3>Qué hace falta</h3>
+          <ul>
+            <li><strong>Al menos dos nodos, y un tercero o un testigo</strong> para que la decisión de quién manda no quede empatada. Sin eso, dos nodos que se pierden de vista pueden creer ambos que el otro falló.</li>
+            <li><strong>Almacenamiento compartido</strong> si se quiere mover máquinas encendidas sin copiar discos. Con almacenamiento local, la migración en vivo exige replicación entre nodos.</li>
+            <li><strong>Red dedicada al clúster</strong>, separada del tráfico de los servicios.</li>
+            <li><strong>Capacidad sobrante</strong> en cada nodo: la alta disponibilidad no crea recursos, solo los reubica. Si los dos nodos están al 70 %, ninguno puede recibir al otro.</li>
+          </ul>
+          <h3>Qué se gana y qué no</h3>
+          <p>La alta disponibilidad reduce el tiempo de interrupción por falla de hardware: la máquina se reinicia en otro nodo en lugar de esperar a que alguien llegue. No protege de errores lógicos, de un borrado accidental, de un ransomware ni de una base de datos corrupta. Para eso está el respaldo, y son cosas distintas.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>La alta disponibilidad mal configurada es peor que no tenerla: reinicia máquinas sin motivo, se pelea con el almacenamiento o deja servicios en dos nodos a la vez. Antes de activarla conviene probar en un entorno de laboratorio qué pasa al apagar un nodo de golpe.</p>
+          </div>
+          <h3>Cuándo no hace falta</h3>
+          <p>Si la organización puede tolerar dos o cuatro horas de interrupción con un procedimiento claro de restauración, un segundo host con respaldo probado puede ser suficiente y mucho más simple. El clúster se justifica cuando la operación no admite esa pausa y cuando hay personal para mantenerlo.</p>
+        
+        </section>
+
+        <section id="respaldos">
+          <h2><span class="n">11</span>Respaldos de máquinas virtuales</h2>
+
+          <p>La ventaja de virtualizar es que el respaldo se puede hacer por fuera del sistema operativo: se copia la máquina completa, con su disco y su configuración, sin instalar nada adentro. Eso permite restaurar un servidor entero en minutos y también sacar un archivo suelto de la copia.</p>
+          <h3>Qué se respalda</h3>
+          <ul>
+            <li><strong>La máquina completa</strong>, con su disco y su configuración. Es lo que permite levantarla en otro host.</li>
+            <li><strong>Los datos de la aplicación</strong>, con el mecanismo que la aplicación exige. Una base de datos copiada a nivel de disco mientras está en uso puede quedar inconsistente.</li>
+            <li><strong>La configuración del host</strong>: red, almacenamiento, usuarios y programación de respaldos.</li>
+          </ul>
+          <h3>Cómo se programa</h3>
+          <p>Proxmox VE incluye respaldo programado por máquina, con modos de copia completa, incremental y diferencial, y con retención configurable. Para entornos con varias máquinas conviene un servidor de respaldo dedicado —Proxmox Backup Server es la pieza natural— que guarda las copias fuera del nodo, deduplica y permite verificar lo guardado.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tipo</th><th>Qué guarda</th><th>Cuándo conviene</th></tr></thead>
+              <tbody>
+                <tr><td>Completa</td><td>Todo el disco de la máquina.</td><td>Primera copia de cada ciclo y copias que salen del sitio.</td></tr>
+                <tr><td>Incremental</td><td>Solo los bloques cambiados desde la copia anterior.</td><td>Respaldos diarios con poco tiempo de ventana.</td></tr>
+                <tr><td>Diferencial</td><td>Los bloques cambiados desde la última copia completa.</td><td>Cuando se quiere restaurar con menos piezas.</td></tr>
+                <tr><td>Instantánea</td><td>Un estado de la máquina en el mismo almacenamiento.</td><td>Antes de un cambio puntual. No reemplaza al respaldo.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>La prueba que importa</h3>
+          <p>Un respaldo no vale por lo que copia sino por lo que restaura. La prueba debe incluir: levantar la máquina restaurada en un entorno separado, comprobar que el servicio arranca, que los datos están completos y que la fecha de los archivos es la esperada. Sin esa prueba, lo único que se sabe es que el archivo existe.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Programar una restauración de prueba al mes, con nombre y hora, y anotar el resultado. Es la única evidencia que sirve el día que hay que recuperar algo de verdad.</p>
+          </div>
+        
+        </section>
+
+        <section id="fallas">
+          <h2><span class="n">12</span>Fallas típicas y cómo se diagnostican</h2>
+
+          <p>Los síntomas se repiten. Reconocerlos ahorra horas y evita el reflejo de reiniciar sin mirar, que a veces resuelve el síntoma y borra la evidencia del problema.</p>
+          <h3>La máquina va lenta y el host parece tener recursos</h3>
+          <p>Se revisa primero el almacenamiento: latencia y cola de escritura. Un disco saturado frena todo aunque sobren procesador y memoria. Si el almacenamiento está sano, se revisa el consumo real de memoria del huésped y si el host está usando memoria de intercambio.</p>
+          <h3>El almacenamiento se llena solo</h3>
+          <p>Casi siempre son instantáneas antiguas o discos de aprovisionamiento fino que crecieron. Se listan las instantáneas por máquina, se confirma cuáles se pueden consolidar y se revisa la programación de respaldos: copias que se guardan en el mismo almacenamiento llenan el disco con el tiempo.</p>
+          <h3>Una máquina no arranca después de un cambio</h3>
+          <p>Se revisa el orden de arranque, el disco conectado y el registro de la tarea. Si el cambio fue en la configuración de la máquina, revertir a la configuración anterior es más rápido y más seguro que improvisar. Por eso conviene tomar una instantánea antes de tocar una máquina que funciona.</p>
+          <h3>El nodo se queda sin red</h3>
+          <p>Se verifica desde la consola física o remota: dirección del puente, estado de los enlaces y configuración de las tarjetas. Si el nodo se quedó sin administración pero las máquinas responden, el problema está en el puente o en el cableado del puerto de gestión.</p>
+          <h3>El clúster no está de acuerdo</h3>
+          <p>Síntoma: nodos que se ven a medias, máquinas que se reinician solas o mensajes de pérdida de quórum. Se revisa la red dedicada al clúster, la hora de los nodos y el estado de los servicios del clúster. Reiniciar un nodo sin entender el estado puede dejar el entorno en una situación peor.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Ante una falla del clúster, el primer paso es dejar de tocar y leer el estado. Dos personas reiniciando nodos a la vez es la forma más rápida de convertir un incidente en una pérdida de datos.</p>
+          </div>
+        
+        </section>
+
+        <section id="entrega">
+          <h2><span class="n">13</span>Qué se entrega al cliente</h2>
+
+          <p>El trabajo en virtualización no termina cuando las máquinas están encendidas. Termina cuando otra persona puede operar el entorno sin adivinar.</p>
+          <ul>
+            <li><strong>Inventario del entorno:</strong> nodos, máquinas, recursos asignados, almacenamiento y red.</li>
+            <li><strong>Documento de diseño:</strong> por qué se eligió esa plataforma, cómo se reparte la capacidad y qué se dejó fuera.</li>
+            <li><strong>Procedimientos:</strong> crear una máquina desde plantilla, aplicar actualizaciones al host, restaurar una máquina y revisar el estado del clúster.</li>
+            <li><strong>Programación de respaldos y bitácora de pruebas de restauración.</strong></li>
+            <li><strong>Accesos documentados:</strong> cuentas de administración nominativas, quién tiene qué y cómo se retiran.</li>
+          </ul>
+          <p>Cuando el entorno se entrega así, el cliente puede cambiar de proveedor sin empezar de cero, y el proveedor puede trabajar sin depender de la memoria de quien armó el sistema.</p>
+        
+        </section>
+
+        <section id="preguntas">
+          <h2><span class="n">14</span>Preguntas frecuentes</h2>
+
+          <div class="faq">
+            <details>
+              <summary>¿Proxmox VE es confiable para producción?</summary>
+              <div class="ans"><p>Sí, y se usa en producción en organizaciones de todos los tamaños. La condición es la misma que con cualquier plataforma: respaldo probado, actualizaciones controladas y alguien que entienda el entorno. La diferencia con las plataformas comerciales está en el soporte: con suscripción se obtiene soporte del proveedor; sin suscripción, se depende del foro y de la comunidad.</p></div>
+            </details>
+            <details>
+              <summary>¿Cuántas máquinas virtuales caben en un host?</summary>
+              <div class="ans"><p>No hay un número fijo. Depende de lo que consuma cada servicio en hora pico. La cuenta se hace sumando memoria real usada, procesador en pico y disco escrito por segundo, y dejando margen para absorber una falla. Un host al 100 % de asignación no tiene espacio para crecer ni para recibir máquinas de otro nodo.</p></div>
+            </details>
+            <details>
+              <summary>¿Puedo migrar de un hipervisor a otro?</summary>
+              <div class="ans"><p>Sí, y la ruta más segura no es convertir discos: es respaldar dentro del huésped, crear la máquina en la plataforma nueva e importar los datos con las herramientas del servicio. Es más lento, pero deja el sistema limpio y comprobable. La conversión de formatos sirve cuando hay muchas máquinas y poco tiempo, y siempre con la máquina detenida.</p></div>
+            </details>
+            <details>
+              <summary>¿La alta disponibilidad reemplaza al respaldo?</summary>
+              <div class="ans"><p>No. La alta disponibilidad reubica una máquina cuando falla un nodo. No recupera un archivo borrado, no deshace un cambio mal aplicado y no protege de un ransomware. Respaldo y alta disponibilidad resuelven problemas distintos y se necesitan los dos cuando la operación es crítica.</p></div>
+            </details>
+            <details>
+              <summary>¿Vale la pena virtualizar un solo servidor?</summary>
+              <div class="ans"><p>Solo si se busca poder restaurarlo rápido o levantar entornos de prueba. Con un único servicio y sin necesidad de pruebas, un servidor físico bien respaldado es más simple. La virtualización empieza a pagar con cuatro o más servicios.</p></div>
+            </details>
+            <details>
+              <summary>¿Qué pasa con las licencias de Windows al virtualizar?</summary>
+              <div class="ans"><p>Se siguen contando: la licencia del host cubre un número limitado de instancias según la edición, y cada instancia adicional necesita su propia licencia. Antes de consolidar conviene hacer el cálculo con el número real de máquinas Windows que se van a ejecutar.</p></div>
+            </details>
+          </div>
+        
+        </section>
+
+        <nav class="docnav" aria-label="Documentos del sitio">
+          <a href="servidores.html"><span class="lbl">Anterior</span>Servidores</a>
+          <a href="redes.html" style="text-align:right"><span class="lbl">Siguiente</span>Redes y conectividad</a>
+        </nav>
+      </article>
+    </div>
+  </div>
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <p class="ftr-note">Material elaborado por Ricardo Sánchez Daniel. La información es de su autoría y queda reservada; para utilizarla, reproducirla o modificarla hay que pedir autorización a <a href="mailto:quemadera@gmail.com">quemadera@gmail.com</a>.</p>
+    <p class="ftr-meta">© 2026 Ricardo Sánchez Daniel · <a href="index.html#indice">Índice</a> · <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a></p>
+  </div>
+</footer>
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  if (!sections.length) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var mark = window.scrollY + 120;
+    var current = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= mark) { current = sections[i]; }
+    }
+    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) {
+      current = sections[sections.length - 1];
+    }
+    links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + current.id); });
+  }
+  function onScroll(){ if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+<script src="theme.js" defer></script>
+</body>
+</html>

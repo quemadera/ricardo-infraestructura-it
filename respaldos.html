@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<script>
+  /* Fija el tema antes de pintar para que no haya parpadeo al cargar. */
+  (function () {
+    try {
+      var elegido = localStorage.getItem('tema');
+      var sistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var oscuro = elegido ? elegido === 'oscuro' : !!sistema;
+      document.documentElement.setAttribute('data-theme', oscuro ? 'dark' : 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && oscuro) meta.setAttribute('content', '#121c22');
+    } catch (e) {}
+  })();
+</script>
+<title>Respaldos, continuidad, antivirus y actualizaciones — Ricardo Sánchez Daniel</title>
+<meta name="description" content="Qué es un respaldo y qué no, tipos, retención, pruebas de restauración, continuidad de la operación, antivirus orientado a red local y servicio centralizado de actualizaciones con software libre.">
+<link rel="canonical" href="https://ricardo-infraestructura-it.pages.dev/respaldos.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Respaldos, continuidad, antivirus y actualizaciones — Ricardo Sánchez Daniel">
+<meta property="og:description" content="Qué es un respaldo y qué no, tipos, retención, pruebas de restauración, continuidad de la operación, antivirus orientado a red local y servicio centralizado de actualizaciones con software libre.">
+<meta property="og:locale" content="es_EC">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html"><b>Ricardo Sánchez Daniel</b><span>Infraestructura IT</span></a>
+    <nav class="hdr-nav" aria-label="Principal">
+      <a href="index.html#indice">Índice</a>
+      <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4 8.7 8.7 0 1 0 20.6 14.7Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Ruta"><a href="index.html#indice">Índice</a><span>/</span><span>Respaldos y continuidad</span></nav>
+      <p class="eyebrow">Copias, continuidad y protección</p>
+      <h1>Respaldos, continuidad y protección</h1>
+      <p>Un respaldo es la única pieza de la infraestructura que solo se comprueba el día que hace falta. Por eso se diseña con criterio y se prueba con método: lo que no se ha restaurado nunca no es un respaldo, es una esperanza.</p>
+      <p>Este documento cubre tres cosas que van juntas: las copias de la información, la continuidad de la operación mientras algo está caído, y la protección del puesto de trabajo. En la parte de protección el enfoque es la red local: actualizaciones servidas desde la propia infraestructura y software libre con licencias sencillas, sin depender de una consola en la nube para lo básico.</p>
+      <div class="meta">
+        <span class="pill">3-2-1</span><span class="pill">Restauración probada</span><span class="pill">Continuidad</span><span class="pill">Antivirus en red local</span><span class="pill">Actualizaciones</span><span class="pill">Software libre</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc">
+    <div class="wrap doc-grid">
+      <nav class="toc" aria-label="Contenido del documento" id="toc">
+        <h2>Contenido</h2>
+        <ol>
+          <li><a href="#que-es">Qué es un respaldo</a></li>
+          <li><a href="#que-se-respalda">Qué se respalda y con qué frecuencia</a></li>
+          <li><a href="#tipos">Tipos de respaldo</a></li>
+          <li><a href="#donde">Dónde guardar las copias</a></li>
+          <li><a href="#prueba">Cómo se prueba una restauración</a></li>
+          <li><a href="#continuidad">Continuidad de la operación</a></li>
+          <li><a href="#antivirus">Antivirus en red local</a></li>
+          <li><a href="#actualizaciones">Servicio centralizado de actualizaciones</a></li>
+          <li><a href="#controles">Controles sobre la información crítica</a></li>
+          <li><a href="#fallas">Fallas típicas</a></li>
+          <li><a href="#entrega">Qué se entrega al cliente</a></li>
+          <li><a href="#preguntas">Preguntas frecuentes</a></li>
+        </ol>
+      </nav>
+
+      <article class="prose">
+        <details class="toc-mobile">
+          <summary>Contenido del documento</summary>
+          <ol>
+            <li><a href="#que-es">Qué es un respaldo</a></li>
+            <li><a href="#que-se-respalda">Qué se respalda y con qué frecuencia</a></li>
+            <li><a href="#tipos">Tipos de respaldo</a></li>
+            <li><a href="#donde">Dónde guardar las copias</a></li>
+            <li><a href="#prueba">Cómo se prueba una restauración</a></li>
+            <li><a href="#continuidad">Continuidad de la operación</a></li>
+            <li><a href="#antivirus">Antivirus en red local</a></li>
+            <li><a href="#actualizaciones">Servicio centralizado de actualizaciones</a></li>
+            <li><a href="#controles">Controles sobre la información crítica</a></li>
+            <li><a href="#fallas">Fallas típicas</a></li>
+            <li><a href="#entrega">Qué se entrega al cliente</a></li>
+            <li><a href="#preguntas">Preguntas frecuentes</a></li>
+          </ol>
+        </details>
+
+        <section id="que-es">
+          <h2><span class="n">01</span>Qué es un respaldo y qué no lo es</h2>
+
+          <p>Un respaldo es una copia de la información que permite recuperarla después de una pérdida, en un soporte distinto del original y en un momento posterior. Todo lo que no cumpla esas dos condiciones es otra cosa, y confundirlas es la causa más común de perder datos creyendo tenerlos protegidos.</p>
+          <h3>Lo que no es un respaldo</h3>
+          <ul>
+            <li><strong>Una copia en el mismo disco.</strong> Si el disco falla, se pierden el original y la copia.</li>
+            <li><strong>Una carpeta sincronizada en la nube.</strong> Sincronizar propaga el error: si alguien borra o cifra los archivos, la copia hace lo mismo en segundos.</li>
+            <li><strong>Una instantánea del hipervisor.</strong> Vive en el mismo almacenamiento y depende de él.</li>
+            <li><strong>Un disco externo conectado todo el día.</strong> Es el primer objetivo de un ransomware, que cifra también las unidades montadas.</li>
+            <li><strong>Un respaldo que nunca se restauró.</strong> Nadie sabe si sirve hasta que se prueba.</li>
+          </ul>
+          <h3>Las dos preguntas que definen el diseño</h3>
+          <p><strong>Cuánto dato se puede perder.</strong> Es el punto de recuperación: si la copia se hace cada noche, un fallo a media tarde puede costar un día de trabajo. Si eso no es aceptable, la copia debe ser más frecuente o el dato debe escribirse en un sistema que lo replique.</p>
+          <p><strong>Cuánto tiempo se puede estar sin el sistema.</strong> Es el tiempo de recuperación: restaurar un servidor completo puede tomar horas; restaurar una carpeta, minutos. La diferencia entre esos dos escenarios es la que determina la inversión.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>El respaldo se diseña desde el negocio, no desde la herramienta. Antes de elegir software hay que saber cuánto dato y cuánto tiempo se puede perder. Sin esas dos respuestas, cualquier configuración es una apuesta.</p>
+          </div>
+          <h3>La regla de las tres copias</h3>
+          <p>La práctica habitual se resume en tres copias, en dos medios distintos y una fuera del sitio. Suena exagerado hasta que se mira el caso real: un robo, un incendio, un ransomware o un error humano que se replica. La copia que está en otra parte es la que salva la organización.</p>
+        
+        </section>
+
+        <section id="que-se-respalda">
+          <h2><span class="n">02</span>Qué se respalda y con qué frecuencia</h2>
+
+          <p>No todo se respalda igual. Ordenar por criticidad evita dos errores opuestos: respaldar todo con la misma frecuencia —lo que encarece y complica— o respaldar solo lo que se ocurre, dejando fuera lo que nadie recordó.</p>
+          <h3>El inventario de la información</h3>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Qué</th><th>Frecuencia típica</th><th>Qué hay que cuidar</th></tr></thead>
+              <tbody>
+                <tr><td>Base de datos de la línea de negocio</td><td>Diaria, con registro de transacciones si la aplicación lo permite</td><td>La copia debe ser consistente: hecha con el mecanismo de la aplicación, no copiando el archivo en caliente.</td></tr>
+                <tr><td>Archivos de los usuarios</td><td>Diaria</td><td>Versiones anteriores para recuperar un archivo borrado o modificado por error.</td></tr>
+                <tr><td>Correo y calendarios</td><td>Diaria</td><td>Saber si el proveedor ya respalda y hasta dónde llega esa cobertura.</td></tr>
+                <tr><td>Configuración de servidores y equipos de red</td><td>Después de cada cambio</td><td>Guardar la copia fuera del propio equipo.</td></tr>
+                <tr><td>Sistemas de archivos completos (imagen)</td><td>Semanal</td><td>Permite levantar el servidor entero sin reinstalar.</td></tr>
+                <tr><td>Equipos de usuario</td><td>Semanal o continuo</td><td>Lo importante suele estar en el servidor; lo local también debe tener copia.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Lo que se olvida con más frecuencia</h3>
+          <ul>
+            <li><strong>El estado del sistema</strong> de los controladores de dominio: sin él, restaurar el dominio es mucho más trabajoso.</li>
+            <li><strong>Las configuraciones de los equipos de red</strong>: switches y firewall.</li>
+            <li><strong>Los certificados y las claves</strong> que sostienen servicios cifrados.</li>
+            <li><strong>Las carpetas personales</strong> que crecieron fuera de la estructura definida.</li>
+            <li><strong>Las aplicaciones y sus licencias</strong>: saber qué versión se usaba y con qué número de licencia.</li>
+          </ul>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de definir frecuencias, hacer la pregunta inversa: si se pierde todo lo de las últimas 24 horas, ¿qué se deja de poder hacer? La respuesta ordena las prioridades mejor que cualquier plantilla.</p>
+          </div>
+        
+        </section>
+
+        <section id="tipos">
+          <h2><span class="n">03</span>Tipos de respaldo</h2>
+
+          <p>Los tipos de respaldo no compiten entre sí: se combinan para lograr frecuencia sin multiplicar el espacio. Entender la diferencia evita el caso clásico de la copia «completa» que tarda doce horas y por eso se hace una vez al mes.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Tipo</th><th>Cómo funciona</th><th>Ventaja y costo</th></tr></thead>
+              <tbody>
+                <tr><td>Completa</td><td>Copia todo lo seleccionado cada vez.</td><td>Restauración simple y autónoma. Ocupa mucho espacio y tarda más.</td></tr>
+                <tr><td>Incremental</td><td>Copia lo que cambió desde la última copia, de cualquier tipo.</td><td>Rápida y económica. Restaurar exige la cadena completa.</td></tr>
+                <tr><td>Diferencial</td><td>Copia lo que cambió desde la última copia completa.</td><td>Restauración con dos piezas. Crece cada día hasta la siguiente completa.</td></tr>
+                <tr><td>Imagen del sistema</td><td>Copia el equipo completo, sistema operativo incluido.</td><td>Levanta el servidor sin reinstalar. Menos flexible para recuperar un archivo suelto.</td></tr>
+                <tr><td>Instantánea</td><td>Guarda un estado en el mismo almacenamiento.</td><td>Rápida para volver atrás antes de un cambio. No protege del fallo del almacenamiento.</td></tr>
+                <tr><td>Copia continua</td><td>Replica los cambios a medida que ocurren.</td><td>Pérdida mínima de datos. Requiere más infraestructura y disciplina.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Retención: cuánto se guarda</h3>
+          <p>La retención responde a tres necesidades distintas: volver a un estado reciente, recuperar un archivo de hace semanas y conservar un estado por obligación o por historia. Un esquema habitual guarda copias diarias de las últimas dos semanas, semanales de los últimos tres meses y mensuales del último año.</p>
+          <p>La retención tiene costo de almacenamiento y también costo legal: hay información que no se debe conservar más allá de cierto plazo. Ese criterio lo define la organización, no la herramienta.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Una cadena incremental con una pieza dañada puede dejar sin restaurar todo lo posterior. Por eso conviene una copia completa periódica y una verificación de integridad de las copias guardadas, no solo del momento de copiar.</p>
+          </div>
+        
+        </section>
+
+        <section id="donde">
+          <h2><span class="n">04</span>Dónde guardar las copias</h2>
+
+          <p>El destino del respaldo importa tanto como el respaldo. Guardar todo en el mismo lugar es cómodo y es exactamente lo que falla cuando el problema es físico o cuando un ransomware recorre la red.</p>
+          <h3>Los destinos habituales</h3>
+          <ul>
+            <li><strong>Disco externo o unidad de red.</strong> Rápido y económico. Sirve como primera copia, siempre que exista otra fuera del sitio.</li>
+            <li><strong>Servidor de respaldo dedicado.</strong> Un equipo aparte que recibe las copias, deduplica y permite verificar. Es la pieza natural en un entorno virtualizado.</li>
+            <li><strong>Cinta.</strong> Sigue vigente para archivo a largo plazo y para copias fuera de línea: una cinta desconectada no la alcanza ningún ataque por red.</li>
+            <li><strong>Nube.</strong> Resuelve la copia fuera del sitio sin llevar medios físicos. Depende del ancho de banda y hay que revisar dónde se alojan los datos.</li>
+          </ul>
+          <h3>Copias fuera de línea e inmutables</h3>
+          <p>La protección más efectiva contra el cifrado malicioso es que la copia no sea alcanzable desde la red en el momento del ataque. Eso se logra con medios que se conectan solo durante la copia, con destinos que aceptan escritura pero no borrado durante un periodo, o con una copia que sale del sitio.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Probar qué puede borrar la cuenta que usa el sistema de respaldo. Si esa cuenta puede borrar las copias, un ataque que la comprometa también puede. La copia debe poder escribirse sin poder destruirse.</p>
+          </div>
+          <h3>Cifrado y acceso</h3>
+          <p>Las copias contienen la información completa de la organización; conviene cifrarlas en destino y controlar quién puede leerlas. La clave de cifrado se guarda aparte de las copias: si se pierde, las copias dejan de servir.</p>
+        
+        </section>
+
+        <section id="prueba">
+          <h2><span class="n">05</span>Cómo se prueba una restauración</h2>
+
+          <p>La prueba de restauración es el único acto que convierte una copia en un respaldo. Se hace con método, se registra y se repite: un respaldo probado hace un año no dice nada del de anoche.</p>
+          <h3>Qué debe incluir la prueba</h3>
+          <ul>
+            <li><strong>Restaurar en un entorno separado.</strong> Nunca sobre el original: una prueba mal hecha puede destruir lo que se quería proteger.</li>
+            <li><strong>Verificar que el servicio arranca</strong> y responde, no solo que los archivos existen.</li>
+            <li><strong>Comprobar la integridad de los datos:</strong> contar registros, abrir documentos recientes, revisar fechas.</li>
+            <li><strong>Medir el tiempo</strong> que tomó. Ese número es el tiempo real de recuperación, no el que se prometió.</li>
+            <li><strong>Anotar el resultado</strong> con fecha, responsable y qué se restauró.</li>
+          </ul>
+          <h3>Con qué frecuencia</h3>
+          <p>Una restauración de archivos al mes y una restauración completa de un servidor al trimestre es un ritmo razonable para una organización pequeña. Si el entorno cambia mucho, se prueba después de cada cambio importante: actualización mayor, migración, cambio de almacenamiento.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>El día del incidente no se aprende a restaurar. Si el procedimiento no está escrito y probado antes, la recuperación se hace contra reloj, con el teléfono sonando y con decisiones tomadas por urgencia.</p>
+          </div>
+          <h3>Qué se documenta del procedimiento</h3>
+          <p>Dónde están las copias, qué credenciales se necesitan, qué pasos se siguen para restaurar cada sistema, cuánto tarda y a quién se avisa. Ese documento debe poder seguirlo alguien que no hizo el respaldo.</p>
+        
+        </section>
+
+        <section id="continuidad">
+          <h2><span class="n">06</span>Continuidad: qué hacer mientras el sistema no está</h2>
+
+          <p>La continuidad no es evitar la falla: es decidir de antemano cómo se sigue trabajando mientras el sistema principal no está disponible. Sin ese plan, la recuperación técnica avanza mientras la operación se detiene por falta de instrucciones.</p>
+          <h3>Las preguntas del plan</h3>
+          <ul>
+            <li><strong>Qué es indispensable.</strong> Qué procesos deben seguir funcionando el primer día y cuáles pueden esperar.</li>
+            <li><strong>Quién decide.</strong> Una persona con autoridad para declarar la contingencia y activar el plan.</li>
+            <li><strong>Cómo se trabaja sin el sistema.</strong> Formatos manuales, listas de pendientes, un equipo de respaldo con lo mínimo.</li>
+            <li><strong>A quién se avisa.</strong> Clientes, proveedores y personal, con un mensaje preparado de antemano.</li>
+            <li><strong>Cómo se vuelve.</strong> Qué se hace con lo generado durante la contingencia y en qué orden se retoma la operación normal.</li>
+          </ul>
+          <h3>Qué suele incluir un plan mínimo</h3>
+          <p>Para una organización pequeña, un plan realista cabe en dos páginas: lista de sistemas por criticidad, tiempo máximo aceptable de interrupción de cada uno, responsables, y el procedimiento de recuperación con sus tiempos. Lo que no cabe en dos páginas no se lee el día del incidente.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Simular una interrupción de cuatro horas, en papel, con las personas que estarían ese día. El ejercicio revela en una hora los huecos que un documento de treinta páginas esconde.</p>
+          </div>
+        
+        </section>
+
+        <section id="antivirus">
+          <h2><span class="n">07</span>Antivirus y protección de los equipos en red local</h2>
+
+          <p>La protección del puesto de trabajo se resolvió durante años con un programa instalado en cada equipo y una consola en un servidor de la oficina. Hoy casi todos los fabricantes empujan la consola a la nube, y eso trae dos consecuencias prácticas: la gestión depende de internet y el costo se vuelve una suscripción por equipo.</p>
+          <p>Para una organización que quiere depender menos de internet, el enfoque razonable es otro: aprovechar la protección que ya viene con el sistema, configurarla por directivas locales, servirle las actualizaciones desde la propia red y cubrir con herramientas libres lo que queda descubierto.</p>
+          <h3>Lo que ya está instalado y casi nadie configura</h3>
+          <p>Windows incluye un motor antivirus que, bien configurado, cubre lo esencial: análisis en tiempo real, análisis programados, control de carpetas protegidas y registro de detecciones. Lo que suele faltar no es el motor, es la configuración: exclusiones razonables, análisis programado, protección contra alteraciones y un lugar donde revisar los resultados.</p>
+          <ul>
+            <li><strong>Configuración por directiva local o de dominio.</strong> Se define una vez y se aplica a todos los equipos, sin depender de una consola externa.</li>
+            <li><strong>Actualización de definiciones desde la red.</strong> El propio sistema permite tomar las definiciones desde un servidor interno o desde el servicio de actualizaciones de la organización, de modo que cada equipo no tenga que salir a internet para eso.</li>
+            <li><strong>Revisión centralizada de resultados.</strong> Los eventos de detección se pueden recoger con las herramientas de registro y revisión que ya existen en la red, sin consola en la nube.</li>
+          </ul>
+          <h3>Software libre para lo que queda descubierto</h3>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Herramienta</th><th>Qué cubre bien</th><th>Límite honesto</th></tr></thead>
+              <tbody>
+                <tr><td>Motor incluido en Windows, con directivas locales</td><td>Protección del puesto, análisis programado, control de carpetas, definiciones servidas desde la red.</td><td>La consola de administración moderna es un servicio en la nube; sin ella, el reporte se arma con registros.</td></tr>
+                <tr><td>ClamAV</td><td>Servidores de archivos, pasarelas de correo y revisión de lo que se comparte. Licencia libre, sin costo por equipo.</td><td>No es una suite completa de puesto: no reemplaza la protección en tiempo real de un equipo de usuario.</td></tr>
+                <tr><td>Suites comerciales con consola local</td><td>Administración centralizada clásica, con reportes listos.</td><td>Costo por equipo y, en muchos productos, migración forzada a consola en la nube.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>La capa que ningún antivirus reemplaza</h3>
+          <p>Ningún antivirus detiene a un usuario que ejecuta algo que decidió ejecutar. Por eso la protección real es una suma: cuentas sin privilegios de administrador para el trabajo diario, permisos de archivos bien definidos, aplicaciones que solo se instalan desde un origen conocido, y un respaldo que no se pueda cifrar desde la red.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Un equipo con antivirus y con el usuario trabajando como administrador local está a un clic de distancia de una infección completa. Quitar el privilegio de administrador al uso diario reduce más riesgo que cambiar de producto.</p>
+          </div>
+        
+        </section>
+
+        <section id="actualizaciones">
+          <h2><span class="n">08</span>El servicio centralizado de actualizaciones</h2>
+
+          <p>De todo lo que se puede centralizar en una red local, las actualizaciones son lo que más rinde. Un equipo desactualizado es la vía de entrada más usada, y dejar que cada máquina decida cuándo actualizarse produce dos extremos igual de malos: equipos que nunca se actualizan y equipos que se reinician en horario de trabajo.</p>
+          <p>El enfoque que se propone aquí es local y con software libre: un servicio dentro de la red que descarga una vez, reparte a todos y deja registro. La referencia histórica es WSUS, de Microsoft; hoy existe una alternativa libre que hace más y no depende de una suscripción.</p>
+          <h3>Qué debe hacer el servicio</h3>
+          <ul>
+            <li><strong>Descargar una vez y repartir en la red.</strong> El ancho de banda de internet se usa una sola vez, no una vez por equipo.</li>
+            <li><strong>Agrupar equipos</strong> por criticidad, para que las actualizaciones lleguen primero a un grupo de prueba.</li>
+            <li><strong>Programar la instalación</strong> en ventanas definidas, con aviso y con posibilidad de aplazar.</li>
+            <li><strong>Dejar registro</strong> de qué equipo tiene qué actualización aplicada.</li>
+            <li><strong>Funcionar sin internet</strong> para lo que ya está descargado, de modo que una caída del enlace no detenga el mantenimiento.</li>
+          </ul>
+          <h3>Uyuni: la opción principal</h3>
+          <p>Uyuni es una plataforma libre de gestión de sistemas, derivada de SUSE Manager. Se instala en un servidor de la propia red y desde una consola web administra los equipos: qué paquetes tienen, qué parches les faltan, qué configuración deberían tener y qué cambió desde la última revisión. No tiene costo de licencia por equipo ni depende de un servicio en la nube.</p>
+          <p>Lo que la hace adecuada para este problema, y no solo para inventariar, es cómo trabaja:</p>
+          <ul>
+            <li><strong>Canales de software.</strong> Cada distribución y cada versión tiene su canal. El servidor descarga los paquetes una vez y los sirve a los equipos de la red, con lo que el consumo de internet se reduce a una copia.</li>
+            <li><strong>Grupos de sistemas.</strong> Los equipos se agrupan por área, por función o por criticidad, y las acciones se lanzan sobre el grupo. Es la forma de tener un grupo de prueba y un grupo de producción sin duplicar configuración.</li>
+            <li><strong>Acciones programadas.</strong> La aplicación de parches se agenda para una ventana concreta, con estado por equipo y resultado al final. No se trata de «ya se actualizará», sino de una tarea con hora y con reporte.</li>
+            <li><strong>Estado deseado.</strong> Permite declarar cómo debe estar configurado un equipo —servicios, archivos, ajustes— y corregir la diferencia. Eso convierte la configuración en algo verificable y no en una costumbre.</li>
+            <li><strong>Auditoría de vulnerabilidades.</strong> Contrasta lo instalado contra las alertas de seguridad publicadas y muestra qué equipos están expuestos, ordenados por gravedad.</li>
+            <li><strong>Cobertura mixta.</strong> Administra distribuciones Linux y también clientes Windows mediante un agente, de modo que una sola consola cubre el parque completo.</li>
+          </ul>
+          <p>Su límite honesto es el esfuerzo inicial: no es un programa que se instala y olvida. Hay que registrar los canales que correspondan, dar de alta los equipos, definir los grupos y las ventanas. Ese trabajo se hace una vez y después el mantenimiento mensual es corto; pero conviene saberlo antes de empezar.</p>
+          <h3>apt-cacher-ng: cuando solo hace falta caché</h3>
+          <p>Si el objetivo es más modesto —evitar que treinta equipos Debian o Ubuntu descarguen lo mismo de internet—, apt-cacher-ng resuelve el problema con una configuración mínima. Es un proxy de caché: los equipos apuntan a él y él guarda los paquetes que ya descargó. Se instala en minutos, no requiere agente en los equipos y no pretende gestionar nada más.</p>
+          <p>La elección entre las dos es de alcance, no de calidad: apt-cacher-ng ahorra ancho de banda; Uyuni además dice qué falta, qué está expuesto y qué cambió.</p>
+          <h3>Otras piezas que pueden entrar</h3>
+          <ul>
+            <li><strong>Espejo local de repositorios</strong>, cuando la red es grande o hay muchas máquinas de la misma distribución y se quiere una copia completa dentro.</li>
+            <li><strong>Actualización automática de seguridad</strong> en cada equipo, como complemento: aplica lo crítico sin esperar la ventana, y el servicio central deja la visibilidad y el control de lo demás.</li>
+          </ul>
+          <h3>Cómo se monta en la práctica</h3>
+          <ul>
+            <li>Un servidor con espacio suficiente para los paquetes y para el histórico: es el componente que más disco consume.</li>
+            <li>Los canales o repositorios que correspondan a las versiones que la organización usa de verdad, no a todas las que existen.</li>
+            <li>Los equipos registrados, agrupados por criticidad, con un grupo de prueba pequeño.</li>
+            <li>Una ventana de actualización acordada por área, con aviso previo a los usuarios.</li>
+            <li>Revisión mensual del reporte: qué equipos quedaron pendientes y por qué.</li>
+          </ul>
+          <h3>WSUS: lo que se está dejando atrás</h3>
+          <p>WSUS fue durante años la respuesta de Microsoft a este mismo problema: un rol de Windows Server que descargaba las actualizaciones una vez y las distribuía en la red, con grupos y aprobación manual. Funcionaba bien y estaba incluido en la licencia del servidor.</p>
+          <p>En 2024 Microsoft lo declaró en desuso: no recibe funciones nuevas, sigue incluido y soportado en las versiones actuales de Windows Server, y la empresa recomienda moverse a servicios de gestión en la nube. Para una organización que quiere depender menos de internet, la conclusión es sencilla: WSUS sirve hoy, pero su rumbo no lo decide la organización. Por eso la propuesta de este documento es una plataforma libre, local y sin licencias por equipo, y WSUS queda como referencia de lo que se está dejando atrás.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Un grupo de prueba primero: dos o tres equipos que reciben las actualizaciones una semana antes que el resto. Es la diferencia entre un parche que rompe algo en tres equipos y un parche que detiene la oficina entera.</p>
+          </div>
+        
+        </section>
+
+        <section id="controles">
+          <h2><span class="n">09</span>Controles sobre la información crítica</h2>
+
+          <p>El respaldo protege de la pérdida; los controles protegen de la fuga y del uso indebido. Son problemas distintos y se resuelven con medidas distintas.</p>
+          <h3>Permisos</h3>
+          <p>La información crítica vive en carpetas con permisos por grupo, revisados al menos una vez al año y cada vez que alguien cambia de puesto o deja la organización. Los permisos heredados de una carpeta antigua son la causa más común de que demasiada gente vea demasiado.</p>
+          <h3>Cifrado</h3>
+          <p>Los discos de los portátiles conviene cifrarlos: un equipo robado sin cifrado es una copia completa de la información de la organización. En servidores, el cifrado del volumen de datos protege frente al retiro o robo del disco.</p>
+          <h3>Registro y revisión</h3>
+          <ul>
+            <li><strong>Quién accedió a qué.</strong> Registro activado en los servidores de archivos y en los sistemas de línea de negocio.</li>
+            <li><strong>Cuentas con privilegios.</strong> Lista corta, revisada, con cuentas nominativas y sin cuentas compartidas.</li>
+            <li><strong>Altas y bajas.</strong> Procedimiento escrito: cuando alguien entra se le da lo mínimo; cuando sale se le retira el mismo día.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>La cuenta de administrador compartida que todos conocen es el control más débil de cualquier infraestructura: no permite saber quién hizo qué y no se puede retirar cuando alguien deja la organización.</p>
+          </div>
+        
+        </section>
+
+        <section id="fallas">
+          <h2><span class="n">10</span>Fallas típicas y cómo se diagnostican</h2>
+
+          <h3>El respaldo termina sin errores pero no restaura</h3>
+          <p>Suele faltar una pieza: la cadena incremental incompleta, la credencial que cambió o el servicio que no arranca porque la copia se tomó en caliente. Se detecta con la prueba de restauración, no con el informe del trabajo.</p>
+          <h3>El disco de respaldo se llena</h3>
+          <p>Retención mal calculada o copias completas acumuladas. Se revisa el esquema, se ajusta la retención y se confirma que las copias antiguas se están borrando de verdad.</p>
+          <h3>El ransomware cifra también el respaldo</h3>
+          <p>Ocurre cuando el destino estaba montado como unidad de red con permisos de escritura y borrado. La corrección no es cambiar de antivirus: es que la copia no sea alcanzable ni borrable desde la red, y que exista una copia fuera de línea.</p>
+          <h3>Una actualización deja equipos sin arrancar</h3>
+          <p>Pasa cuando se aplica a todos a la vez, sin grupo de prueba ni ventana. Se recupera con el mecanismo de reversión del sistema o con la imagen del equipo; se evita con aprobación por grupos y con un equipo de referencia.</p>
+          <h3>El servicio de actualizaciones deja de repartir</h3>
+          <p>Revisar espacio en disco del servidor, estado del servicio, sincronización con el origen y si los equipos siguen apuntando a él por directiva. Es habitual que el problema sea de espacio, no de configuración.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Ante cualquier incidente, la primera pregunta no es «¿qué se rompió?» sino «¿cuándo fue la última copia buena y cuánto tarda en volver?». Esa respuesta define si el incidente es un mal día o una pérdida.</p>
+          </div>
+        
+        </section>
+
+        <section id="entrega">
+          <h2><span class="n">11</span>Qué se entrega al cliente</h2>
+
+          <ul>
+            <li><strong>Inventario de información</strong> con criticidad, frecuencia y retención por sistema.</li>
+            <li><strong>Diseño del respaldo</strong>: qué se copia, a dónde, con qué credenciales y qué queda fuera.</li>
+            <li><strong>Bitácora de pruebas de restauración</strong>, con fecha, alcance y tiempo medido.</li>
+            <li><strong>Procedimiento de recuperación</strong> por sistema, escrito para que lo siga otra persona.</li>
+            <li><strong>Plan de continuidad</strong> de dos páginas: prioridades, responsables y avisos.</li>
+            <li><strong>Configuración del servicio de actualizaciones</strong>: grupos, ventanas y registro.</li>
+            <li><strong>Documento de protección del puesto</strong>: directivas aplicadas, herramientas usadas y cómo se revisan los resultados.</li>
+          </ul>
+        
+        </section>
+
+        <section id="preguntas">
+          <h2><span class="n">12</span>Preguntas frecuentes</h2>
+
+          <div class="faq">
+            <details>
+              <summary>¿Basta con la copia que hace el proveedor de la nube?</summary>
+              <div class="ans"><p>Depende de lo que cubra y de cuánto tiempo conserve. Conviene leerlo: muchos servicios protegen de la falla del proveedor, no del borrado del usuario ni del cifrado malicioso, y la retención puede ser de días. Lo que no esté cubierto necesita su propia copia.</p></div>
+            </details>
+            <details>
+              <summary>¿Puedo usar solo software libre para antivirus y actualizaciones?</summary>
+              <div class="ans"><p>Sí para las actualizaciones: Uyuni, apt-cacher-ng o un espejo local cubren la gestión sin costo de licencia. En protección del puesto conviene ser honesto: el motor incluido en Windows es la base más razonable para equipos Windows, y ClamAV cubre bien servidores de archivos y correo, pero no reemplaza una suite completa de escritorio.</p></div>
+            </details>
+            <details>
+              <summary>¿WSUS sigue sirviendo?</summary>
+              <div class="ans"><p>Sí. Sigue incluido en Windows Server y recibe soporte, con la salvedad de que Microsoft lo declaró en desuso en 2024: no agrega funciones nuevas y la empresa recomienda moverse a servicios en la nube. Para una red local que quiere depender menos de internet, es una solución válida hoy; conviene tener presente que su rumbo no depende de la organización.</p></div>
+            </details>
+            <details>
+              <summary>¿Cada cuánto se cambian los medios de respaldo?</summary>
+              <div class="ans"><p>Los discos duran años pero no son eternos, y una cinta tiene un número limitado de escrituras. Conviene revisar la salud de los medios con sus propios indicadores y reemplazar antes de que fallen, no después. La copia que solo existe en un disco de cinco años no es una copia confiable.</p></div>
+            </details>
+            <details>
+              <summary>¿Vale la pena respaldar los equipos de usuario?</summary>
+              <div class="ans"><p>Sí, al menos lo que vive en el escritorio y en las carpetas locales. Lo ideal es que el trabajo se guarde en el servidor o en una ubicación respaldada, y que el equipo se pueda reinstalar sin pérdida. Mientras eso no sea cierto, la copia del puesto es necesaria.</p></div>
+            </details>
+          </div>
+        
+        </section>
+
+        <nav class="docnav" aria-label="Documentos del sitio">
+          <a href="redes.html"><span class="lbl">Anterior</span>Redes y conectividad</a>
+          <a href="soporte.html" style="text-align:right"><span class="lbl">Siguiente</span>Soporte a usuarios</a>
+        </nav>
+      </article>
+    </div>
+  </div>
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <p class="ftr-note">Material elaborado por Ricardo Sánchez Daniel. La información es de su autoría y queda reservada; para utilizarla, reproducirla o modificarla hay que pedir autorización a <a href="mailto:quemadera@gmail.com">quemadera@gmail.com</a>.</p>
+    <p class="ftr-meta">© 2026 Ricardo Sánchez Daniel · <a href="index.html#indice">Índice</a> · <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a></p>
+  </div>
+</footer>
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  if (!sections.length) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var mark = window.scrollY + 120;
+    var current = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= mark) { current = sections[i]; }
+    }
+    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) {
+      current = sections[sections.length - 1];
+    }
+    links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + current.id); });
+  }
+  function onScroll(){ if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+<script src="theme.js" defer></script>
+</body>
+</html>

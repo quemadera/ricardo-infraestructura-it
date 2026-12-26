@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<script>
+  /* Fija el tema antes de pintar para que no haya parpadeo al cargar. */
+  (function () {
+    try {
+      var elegido = localStorage.getItem('tema');
+      var sistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var oscuro = elegido ? elegido === 'oscuro' : !!sistema;
+      document.documentElement.setAttribute('data-theme', oscuro ? 'dark' : 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && oscuro) meta.setAttribute('content', '#121c22');
+    } catch (e) {}
+  })();
+</script>
+<title>Administración de servidores: guía completa — Ricardo Sánchez Daniel</title>
+<meta name="description" content="Qué es un servidor, qué roles cumple, Windows Server frente a GNU/Linux, instalación, Active Directory, permisos, respaldos, monitoreo, endurecimiento, migraciones y fallas típicas.">
+<link rel="canonical" href="https://ricardo-infraestructura-it.pages.dev/servidores.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Administración de servidores: guía completa">
+<meta property="og:description" content="El servicio de servidores desarrollado a fondo: concepto, procedimiento, operación, fallas típicas y entrega.">
+<meta property="og:locale" content="es_EC">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html"><b>Ricardo Sánchez Daniel</b><span>Infraestructura IT</span></a>
+    <nav class="hdr-nav" aria-label="Principal">
+      <a href="index.html#indice">Índice</a>
+      <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4 8.7 8.7 0 1 0 20.6 14.7Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Ruta"><a href="index.html#indice">Índice</a><span>/</span><span>Servidores</span></nav>
+      <p class="eyebrow">Identidad, archivos y servicios</p>
+      <h1>Administración de servidores</h1>
+      <p>El servidor es el punto donde se concentran la identidad, los archivos y los servicios de una organización. Esta guía explica qué es, cómo se instala y se configura, cómo se administra la identidad, cómo se protegen los datos y qué se hace cuando algo falla.</p>
+      <p>Está ordenada como se enseña: del concepto al procedimiento, y del procedimiento al diagnóstico. Sirve igual para decidir una compra que para aprender el oficio, y cada sección se puede leer por separado.</p>
+      <div class="meta">
+        <span class="pill">Windows Server</span><span class="pill">GNU/Linux</span><span class="pill">Active Directory</span><span class="pill">DNS · DHCP</span><span class="pill">Respaldos</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc">
+    <div class="wrap doc-grid">
+      <nav class="toc" aria-label="Contenido del documento" id="toc">
+        <h2>Contenido</h2>
+        <ol>
+          <li><a href="#que-es">Qué es un servidor</a></li>
+          <li><a href="#roles">Roles más comunes</a></li>
+          <li><a href="#windows-linux">Windows Server y GNU/Linux</a></li>
+          <li><a href="#instalacion">Instalación y configuración inicial</a></li>
+          <li><a href="#active-directory">Active Directory: lo esencial</a></li>
+          <li><a href="#fsmo">Roles FSMO y retiro de un controlador</a></li>
+          <li><a href="#respaldo-dominio">Respaldo y migración del dominio</a></li>
+          <li><a href="#recursos">Recursos compartidos y permisos</a></li>
+          <li><a href="#respaldos">Respaldos y recuperación</a></li>
+          <li><a href="#monitoreo">Monitoreo y mantenimiento</a></li>
+          <li><a href="#monitoreo-practico">Monitoreo: técnicas y herramientas</a></li>
+          <li><a href="#endurecimiento">Endurecimiento básico</a></li>
+          <li><a href="#migraciones">Migraciones sin detener la operación</a></li>
+          <li><a href="#fallas">Fallas típicas y diagnóstico</a></li>
+          <li><a href="#entrega">Qué se entrega al cliente</a></li>
+        </ol>
+      </nav>
+
+      <article class="prose">
+        <details class="toc-mobile">
+          <summary>Contenido del documento</summary>
+          <ol>
+            <li><a href="#que-es">Qué es un servidor</a></li>
+            <li><a href="#roles">Roles más comunes</a></li>
+            <li><a href="#windows-linux">Windows Server y GNU/Linux</a></li>
+            <li><a href="#instalacion">Instalación y configuración inicial</a></li>
+            <li><a href="#active-directory">Active Directory: lo esencial</a></li>
+            <li><a href="#fsmo">Roles FSMO y retiro de un controlador</a></li>
+            <li><a href="#respaldo-dominio">Respaldo y migración del dominio</a></li>
+            <li><a href="#recursos">Recursos compartidos y permisos</a></li>
+            <li><a href="#respaldos">Respaldos y recuperación</a></li>
+            <li><a href="#monitoreo">Monitoreo y mantenimiento</a></li>
+            <li><a href="#monitoreo-practico">Monitoreo: técnicas y herramientas</a></li>
+            <li><a href="#endurecimiento">Endurecimiento básico</a></li>
+            <li><a href="#migraciones">Migraciones sin detener la operación</a></li>
+            <li><a href="#fallas">Fallas típicas y diagnóstico</a></li>
+            <li><a href="#entrega">Qué se entrega al cliente</a></li>
+          </ol>
+        </details>
+
+        <section id="que-es">
+          <h2><span class="n">01</span>Qué es un servidor y qué función cumple</h2>
+          <p>Un servidor es un equipo, físico o virtual, cuyo propósito es prestar servicios a otros equipos a través de la red. La diferencia con una computadora de escritorio no está en la potencia sino en la función: el servidor atiende a varios usuarios a la vez, se administra de forma centralizada y se espera que esté disponible cuando alguien lo necesita.</p>
+          <p>En una organización pequeña o mediana eso se traduce en tres cosas concretas. Primero, un lugar único donde viven los datos importantes. Segundo, un lugar único donde se decide quién puede entrar y qué puede ver. Tercero, un lugar único desde donde se respalda, se actualiza y se vigila.</p>
+          <h3>Qué cambia cuando existe un servidor</h3>
+          <p>Sin servidor, cada computadora es un mundo: las cuentas de usuario viven en cada máquina, los archivos se comparten por carpetas sueltas o por servicios en la nube sin control, y cuando alguien se va nadie sabe con certeza qué tenía acceso. Con servidor, la identidad se administra una vez y se aplica en todas partes.</p>
+          <ul>
+            <li><strong>Identidad centralizada.</strong> Una cuenta por persona, con una sola contraseña y un solo lugar donde deshabilitarla el día que alguien deja la organización.</li>
+            <li><strong>Datos ordenados.</strong> Carpetas por área o por proyecto, con permisos definidos por función y no por costumbre.</li>
+            <li><strong>Respaldo con un solo origen.</strong> La información crítica se respalda desde un punto, no desde quince discos distintos.</li>
+            <li><strong>Un lugar donde mirar.</strong> Cuando algo falla, hay registros, hay histórico y hay una línea base con la que comparar.</li>
+          </ul>
+          <h3>Cuándo no hace falta</h3>
+          <p>No toda organización necesita un servidor propio. Con tres o cuatro equipos, sin necesidad de identidad centralizada y con la operación resuelta en servicios en la nube, un servidor local agrega complejidad y un punto de falla que nadie va a mantener. En esos casos conviene una unidad de almacenamiento en red para los archivos y una estrategia de respaldo clara, sin más.</p>
+          <p>El criterio para decidir es simple: si hay más de un puñado de usuarios, si hay información que no puede perderse, o si hay un sistema de línea de negocio que necesita un lugar estable donde ejecutarse, el servidor se justifica. Si nada de eso existe, probablemente no.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Un servidor mal administrado es peor que no tener servidor. Concentra el riesgo: si es el único controlador de dominio, la única copia de los archivos y el único respaldo, una falla detiene toda la operación. La administración incluye la redundancia y la recuperación, no solo la instalación.</p>
+          </div>
+          <h3>Los términos que se usan en el resto del documento</h3>
+          <dl>
+            <dt>Rol o servicio</dt><dd>La función que el servidor presta: autenticación, archivos, direccionamiento, impresión, base de datos.</dd>
+            <dt>Cliente</dt><dd>El equipo que consume el servicio. En una red corporativa suele ser la computadora de escritorio del usuario.</dd>
+            <dt>Dominio</dt><dd>El conjunto de equipos y cuentas que comparten una base de identidad y unas reglas comunes.</dd>
+            <dt>Host</dt><dd>El equipo físico o el hipervisor sobre el que corre uno o varios servidores virtuales.</dd>
+            <dt>Disponibilidad</dt><dd>La proporción del tiempo en que el servicio responde como se espera. Se mide, no se promete.</dd>
+          </dl>
+        </section>
+
+        <section id="roles">
+          <h2><span class="n">02</span>Los roles más comunes y para qué sirve cada uno</h2>
+          <p>Un servidor no hace todo. Cada rol tiene requisitos propios de memoria, disco, red y exposición, y la forma de repartirlos define buena parte de la estabilidad del conjunto. Esta es la lista de roles que aparecen con más frecuencia en una organización de 5 a 60 puestos.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Rol</th><th>Para qué sirve</th><th>Qué implica administrarlo</th></tr></thead>
+              <tbody>
+                <tr><td>Controlador de dominio</td><td>Autenticar usuarios y equipos, aplicar políticas y sostener la identidad de la organización.</td><td>Respaldos del estado del sistema, replicación sana, DNS correcto y al menos dos controladores.</td></tr>
+                <tr><td>DNS</td><td>Traducir nombres a direcciones y sostener la ubicación de los servicios internos.</td><td>Zonas limpias, registros obsoletos depurados, reenviadores definidos y ningún cliente apuntando a un DNS externo.</td></tr>
+                <tr><td>DHCP</td><td>Entregar direcciones IP a los equipos sin configuración manual.</td><td>Ámbitos por red, reservas para equipos fijos, autorización en el dominio y control de duplicados.</td></tr>
+                <tr><td>Archivos</td><td>Compartir carpetas con permisos por grupo, con cuotas y versiones anteriores.</td><td>Estructura de carpetas estable, permisos revisados y respaldo con restauración probada.</td></tr>
+                <tr><td>Impresión</td><td>Concentrar colas, controladores y políticas de impresión.</td><td>Controladores por arquitectura, colas por área, límites y registro de uso.</td></tr>
+                <tr><td>Aplicaciones y base de datos</td><td>Ejecutar el sistema de línea de negocio: facturación, contabilidad, historia clínica, inventario.</td><td>Respaldos consistentes con la aplicación, ventanas de mantenimiento y versiones controladas.</td></tr>
+                <tr><td>Hipervisor</td><td>Ejecutar varios servidores virtuales sobre un mismo equipo físico.</td><td>Capacidad, almacenamiento, instantáneas controladas y plan de recuperación de huéspedes.</td></tr>
+                <tr><td>Respaldos</td><td>Guardar copias verificables y restaurarlas cuando haga falta.</td><td>Programación, retención, verificación y pruebas de restauración periódicas.</td></tr>
+                <tr><td>Gestión de actualizaciones</td><td>Distribuir parches de forma controlada en lugar de dejar que cada equipo decida.</td><td>Grupos de despliegue, ventanas aprobadas y registro de lo aplicado.</td></tr>
+                <tr><td>Acceso remoto</td><td>Permitir trabajo fuera de la oficina sin exponer los servicios internos.</td><td>Autenticación reforzada, cuentas nominativas, registro de sesiones y revisión de accesos.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Cómo se reparten los roles</h3>
+          <p>La tentación es concentrar todo en un solo equipo para ahorrar. Funciona hasta que ese equipo se reinicia, se llena el disco o una actualización falla. Tres criterios ayudan a repartir sin complicar:</p>
+          <ul>
+            <li><strong>Separar lo expuesto de lo interno.</strong> Un servicio que se publica hacia internet no debería convivir con la base de datos de la organización.</li>
+            <li><strong>Separar lo que crece de lo que debe ser estable.</strong> El almacenamiento de archivos crece todos los días; el controlador de dominio no debería arrastrar ese crecimiento.</li>
+            <li><strong>Duplicar solo lo que sostiene el acceso.</strong> Autenticación y DNS se duplican siempre. Una aplicación de facturación rara vez necesita dos copias activas; necesita un respaldo que se pueda levantar.</li>
+          </ul>
+          <p>En una organización pequeña el resultado típico son dos o tres servidores virtuales: uno para identidad y servicios de red, uno para archivos y uno para la aplicación de negocio. En organizaciones mayores, cada rol tiende a separarse y aparece un servidor de gestión desde el cual se administra el resto.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de agregar un rol a un servidor existente, preguntar qué se detiene si ese servidor cae. Si la respuesta incluye el acceso de todos los usuarios y además un servicio que no tiene relación, el rol va en otro equipo.</p>
+          </div>
+        </section>
+
+        <section id="windows-linux">
+          <h2><span class="n">03</span>Windows Server frente a GNU/Linux</h2>
+          <p>La elección entre Windows Server y una distribución GNU/Linux no se resuelve por preferencia personal. Se resuelve por las aplicaciones que hay que ejecutar, por quién va a administrar el sistema y por el costo total, que incluye licencias, hardware y horas de trabajo.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Dimensión</th><th>Windows Server</th><th>GNU/Linux</th></tr></thead>
+              <tbody>
+                <tr><td>Licenciamiento</td><td>Requiere licencia por servidor y, según el rol, por usuario o dispositivo.</td><td>Sin costo de licencia en la mayoría de las distribuciones; se paga soporte si se contrata.</td></tr>
+                <tr><td>Administración</td><td>Interfaz gráfica y automatización por línea de comandos.</td><td>Línea de comandos como forma natural; la interfaz gráfica es opcional.</td></tr>
+                <tr><td>Identidad</td><td>Active Directory es nativo y es su fortaleza principal.</td><td>Se integra a Active Directory o usa LDAP y Kerberos propios.</td></tr>
+                <tr><td>Aplicaciones</td><td>Sistemas de línea de negocio que exigen Windows, bases de datos y suites administrativas.</td><td>Servicios web, DNS, correo, archivos, contenedores y virtualización.</td></tr>
+                <tr><td>Hardware</td><td>Controladores de fabricante bien cubiertos en equipos de marca.</td><td>Funciona en hardware modesto y en equipos de marca con validación previa.</td></tr>
+                <tr><td>Actualizaciones</td><td>Ciclos acumulativos con reinicios frecuentes.</td><td>Actualizaciones por componente, con reinicio solo cuando el núcleo cambia.</td></tr>
+                <tr><td>Personal</td><td>Perfil abundante en el mercado local.</td><td>Perfil menos abundante; exige criterio y disciplina de documentación.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Cuándo conviene Windows Server</h3>
+          <ul>
+            <li>La organización necesita Active Directory para administrar usuarios, equipos y políticas de forma centralizada.</li>
+            <li>El sistema de línea de negocio, el sistema contable o el software del proveedor solo corre en Windows.</li>
+            <li>Hay un responsable técnico con experiencia en Windows y la continuidad del soporte depende de ese perfil.</li>
+            <li>Se requiere integración con herramientas de gestión, respaldo o monitoreo pensadas para ese entorno.</li>
+          </ul>
+          <h3>Cuándo conviene GNU/Linux</h3>
+          <ul>
+            <li>El servidor presta servicios de red o de aplicación que no dependen de Windows: DNS, DHCP, archivos, web, correo, contenedores.</li>
+            <li>Se busca aprovechar hardware existente sin costo de licencia adicional.</li>
+            <li>Se quiere una base estable para virtualizar, con actualizaciones menos invasivas y administración reproducible.</li>
+            <li>El equipo técnico lo domina o hay disposición a documentarlo con rigor.</li>
+          </ul>
+          <h3>El escenario más común: los dos</h3>
+          <p>En la práctica, la mayoría de las organizaciones termina con un entorno mixto. Active Directory en Windows para la identidad, y servidores GNU/Linux para archivos, servicios web, monitoreo o virtualización. La convivencia funciona cuando se resuelven tres puntos: la resolución de nombres, la sincronización de hora y la integración de las cuentas.</p>
+          <ul>
+            <li><strong>Nombres.</strong> Todos los equipos del dominio deben consultar el DNS del dominio, incluidos los servidores GNU/Linux que se unan a él.</li>
+            <li><strong>Hora.</strong> Kerberos tolera un desfase de cinco minutos. Un servidor Linux con la hora corrida rompe la autenticación aunque todo lo demás esté bien.</li>
+            <li><strong>Cuentas.</strong> La unión al dominio permite usar las mismas credenciales y aplicar permisos por grupo; la alternativa es replicar usuarios a mano, que se desactualiza en semanas.</li>
+          </ul>
+          <div class="note">
+            <b>Nota</b>
+            <p>Ninguna de las dos opciones es más segura por sí misma. La seguridad depende de cómo se configura, se actualiza y se vigila el sistema, no del sistema operativo elegido.</p>
+          </div>
+        </section>
+
+        <section id="instalacion">
+          <h2><span class="n">04</span>Instalación y configuración inicial</h2>
+          <p>La instalación es la parte corta. Lo que define el resultado son las decisiones que se toman antes de escribir el primer archivo: para qué va a servir el equipo, cómo se va a llamar, qué direcciones va a usar y qué se hará si algo sale mal.</p>
+          <h3>Antes de instalar</h3>
+          <ul>
+            <li><strong>Inventario de lo que existe.</strong> Cuántos usuarios, qué aplicaciones, qué servidores hay hoy, qué depende de ellos y quién los usa.</li>
+            <li><strong>Firmware y controladores al día.</strong> Actualizar la BIOS o el firmware del controlador de disco antes de instalar evita fallas que después se atribuyen al sistema operativo.</li>
+            <li><strong>Discos y redundancia definidos.</strong> El tipo de arreglo de discos se decide antes de instalar, no después.</li>
+            <li><strong>Licencias en orden.</strong> Versión, edición y cantidad de accesos, verificadas contra lo que se va a instalar.</li>
+            <li><strong>Plan de reversa.</strong> Qué se hace si la instalación no arranca o si el equipo no reconoce el almacenamiento.</li>
+          </ul>
+          <h3>Particiones y almacenamiento</h3>
+          <p>La regla general es separar el sistema operativo de los datos. Un volumen solo para el sistema permite reinstalar sin tocar la información, y evita que el crecimiento de los datos llene el disco del sistema, que es una de las causas más comunes de caídas evitables.</p>
+          <ul>
+            <li><strong>Windows Server.</strong> Un volumen para el sistema y otro para datos y aplicaciones. Dejar espacio libre suficiente para actualizaciones, archivo de paginación, registros y volcados de memoria.</li>
+            <li><strong>GNU/Linux.</strong> Separar al menos la raíz, los datos y los registros. Usar gestor de volúmenes permite ampliar sin repartir de nuevo, y elegir el sistema de archivos según el uso: uno probado y conservador para el sistema, uno con verificaciones de integridad si el volumen lo justifica.</li>
+            <li><strong>Redundancia.</strong> El arreglo de discos protege contra la falla de un disco, no contra el borrado accidental ni contra el cifrado malicioso. No reemplaza al respaldo.</li>
+          </ul>
+          <h3>Nombres y direccionamiento</h3>
+          <p>El nombre del servidor y su dirección deben decir qué hace y dónde está. Una convención sencilla, del tipo rol, número y sitio, ahorra años de confusión y hace que los registros de monitoreo se puedan leer sin adivinar.</p>
+          <ul>
+            <li>Nombres cortos, sin espacios ni caracteres especiales, con un patrón que se sostenga cuando el parque crezca.</li>
+            <li>Dirección IP fija en los servidores. Las reservas por dirección física en el servidor de direcciones cubren los equipos que también necesitan una dirección estable.</li>
+            <li>Máscara, puerta de enlace y servidores DNS definidos de forma explícita y documentados en el inventario.</li>
+            <li>Los clientes del dominio apuntan al DNS del dominio, nunca a un servidor DNS público.</li>
+            <li>Si la red está segmentada, el servidor va en el segmento de servidores, con las reglas de firewall que correspondan.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Renombrar un controlador de dominio después de instalado es posible pero costoso, y en entornos con replicación deja secuelas. El nombre del dominio y el del primer controlador se eligen una vez, con cuidado.</p>
+          </div>
+          <h3>Hora, actualizaciones y configuración base</h3>
+          <ul>
+            <li><strong>Sincronización de hora.</strong> Una sola fuente para toda la red. En un dominio, los controladores se sincronizan entre sí y uno toma la hora de una fuente externa confiable.</li>
+            <li><strong>Actualizaciones con ventana.</strong> Descargar y aplicar de forma controlada, no automática en horario productivo. Probar primero en un equipo no crítico y registrar lo aplicado.</li>
+            <li><strong>Instalación mínima.</strong> Instalar solo los roles necesarios. En Windows, la variante sin escritorio reduce superficie de ataque y consumo; en GNU/Linux, evitar paquetes que nadie va a usar.</li>
+            <li><strong>Antivirus y monitoreo.</strong> Con las exclusiones correctas para las carpetas de base de datos y de archivos del servidor, para no degradar el rendimiento ni corromper archivos bloqueados.</li>
+            <li><strong>Documentación desde el primer día.</strong> Nombres, direcciones, versiones, licencias y decisiones tomadas. Documentar al final es documentar de memoria.</li>
+          </ul>
+          <div class="note check">
+            <b>Antes de cada cambio</b>
+            <p>Instantánea o respaldo del estado actual, una nota de qué se va a cambiar y cómo se revierte, y una comprobación posterior de que el servicio responde. Tres minutos que evitan una noche entera.</p>
+          </div>
+        </section>
+
+        <section id="active-directory">
+          <h2><span class="n">05</span>Active Directory: lo esencial</h2>
+          <p>Active Directory es el servicio de identidad de Windows Server: guarda las cuentas, los equipos y las reglas de la organización, y decide quién puede entrar y qué puede hacer. Este documento no lo trata como el eje del sitio; aquí queda lo necesario para montar y sostener un dominio, y el detalle de cada tema corresponde al material de identidad.</p>
+          <h3>Qué resuelve</h3>
+          <p>Sin dominio, cada equipo tiene sus propias cuentas y sus propias reglas. Con dominio, una cuenta sirve en todas las máquinas, una política se aplica a un área completa y una baja se ejecuta en un solo lugar. Es la diferencia entre administrar quince equipos y administrar una organización.</p>
+          <h3>Las cinco piezas que hay que entender</h3>
+          <dl>
+            <dt>Dominio</dt><dd>El conjunto de cuentas, equipos y reglas que comparten una base de identidad. Se nombra con un nombre de dominio interno, distinto del dominio de internet.</dd>
+            <dt>Controlador de dominio</dt><dd>El servidor que autentica y guarda la base de identidad. Debe haber al menos dos, con replicación sana entre ellos.</dd>
+            <dt>Unidad organizativa</dt><dd>Una carpeta lógica donde se agrupan usuarios y equipos para administrarlos juntos y aplicarles políticas. Refleja la estructura de la organización, no la del edificio.</dd>
+            <dt>Grupo</dt><dd>La unidad que recibe permisos. Los permisos se dan a grupos, nunca a personas: así una baja o un cambio de puesto se resuelve cambiando la pertenencia.</dd>
+            <dt>Política de grupo</dt><dd>Reglas que se aplican a usuarios y equipos: contraseñas, unidades de red, impresoras, restricciones. Se aplican en un orden definido, del sitio al equipo, y ese orden explica por qué una política gana sobre otra.</dd>
+          </dl>
+          <h3>Su relación con DNS y DHCP</h3>
+          <p>El dominio depende del DNS: los equipos encuentran al controlador preguntando por registros que el propio dominio publica. Si el DNS interno está mal, el dominio falla aunque el servidor esté encendido. Por eso los equipos deben apuntar al DNS interno y no a un servidor externo.</p>
+          <p>El DHCP, cuando está integrado al dominio, registra automáticamente los equipos en el DNS y evita el trabajo manual. Es la combinación que mantiene ordenada la base de nombres.</p>
+          <h3>Lo que hay que mantener sano</h3>
+          <ul>
+            <li><strong>Replicación entre controladores:</strong> si se detiene, cada uno atiende con datos distintos.</li>
+            <li><strong>Respaldos del estado del sistema:</strong> restaurar un dominio sin ellos es un trabajo de días.</li>
+            <li><strong>Cuentas y grupos revisados:</strong> cuentas antiguas activas son el hueco más común.</li>
+            <li><strong>Hora sincronizada:</strong> la autenticación depende de que los relojes coincidan.</li>
+          </ul>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de profundizar en políticas o en estructura de unidades organizativas, comprobar que hay dos controladores, que la replicación funciona y que existe un respaldo del estado del sistema probado. Sin esa base, cualquier ajuste fino es tiempo perdido.</p>
+          </div>
+        </section>
+
+        <section id="fsmo">
+          <h2><span class="n">06</span>Roles FSMO: qué son, cómo se traspasan y cómo se retira un controlador muerto</h2>
+
+          <p>Active Directory reparte casi todo su trabajo entre varios controladores de dominio, y cada uno puede responder a cualquier consulta. Hay cinco tareas, sin embargo, que no se pueden repartir: solo un servidor puede hacerlas a la vez. Esas cinco tareas son los roles de maestro de operaciones, conocidos como FSMO. Cuando el servidor que las tiene se cae, el dominio sigue funcionando un rato, pero deja de poder hacer ciertas cosas, y el síntoma aparece lejos de la causa: no se crean usuarios nuevos, no se cambian contraseñas, no se agrega un dominio.</p>
+          <p>Esta sección explica qué hace cada rol, dónde conviene tenerlo, cómo se pasa a otro servidor cuando los dos están vivos, cómo se toma cuando el titular ya no existe y cómo se retira del dominio un controlador que no va a volver. El último punto es el que más se olvida: dar de baja el equipo no es lo mismo que sacarlo de Active Directory, y un controlador fantasma sigue recibiendo intentos de autenticación de toda la red.</p>
+
+          <h3>Los cinco roles, uno por uno</h3>
+          <p>Dos roles son del bosque, es decir, hay uno solo para toda la organización. Tres son del dominio, y hay uno de cada uno por cada dominio.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Rol</th><th>Alcance</th><th>Qué hace</th><th>Qué deja de funcionar si falta</th></tr></thead>
+              <tbody>
+                <tr><td>Maestro de esquema</td><td>Bosque</td><td>Controla los cambios al esquema: las definiciones de objetos y atributos</td><td>No se puede extender el esquema ni instalar software que lo requiera. La operación diaria continúa</td></tr>
+                <tr><td>Maestro de nombres de dominio</td><td>Bosque</td><td>Agrega y quita dominios del bosque y controla las particiones de aplicación</td><td>No se puede agregar ni eliminar un dominio, ni crear ciertas particiones</td></tr>
+                <tr><td>Maestro de identificadores relativos</td><td>Dominio</td><td>Entrega a cada controlador un bloque de identificadores para crear objetos con identidad única</td><td>Los controladores crean objetos hasta agotar su bloque; después no se crean usuarios, grupos ni equipos</td></tr>
+                <tr><td>Emulador de PDC</td><td>Dominio</td><td>Autoridad de tiempo del dominio, cambios de contraseña prioritarios, bloqueos de cuenta y edición de la directiva de grupo por defecto</td><td>Contraseñas recién cambiadas que no funcionan, bloqueos que tardan en aplicarse, problemas al editar directivas</td></tr>
+                <tr><td>Maestro de infraestructura</td><td>Dominio</td><td>Mantiene actualizadas las referencias a objetos de otros dominios</td><td>Referencias obsoletas entre dominios. En un dominio con un solo controlador no tiene efecto</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Dónde conviene tenerlos</h3>
+          <p>En una red pequeña, los cinco roles viven en el mismo servidor y eso no es un problema: es la configuración normal. En una red con varios controladores hay tres criterios que sí importan.</p>
+          <ul>
+            <li><strong>El emulador de PDC va en el controlador mejor conectado</strong> con los equipos de la red y con la mejor disponibilidad, porque es el que recibe los cambios de contraseña y las consultas de los equipos antiguos.</li>
+            <li><strong>El maestro de identificadores y el de infraestructura van juntos</strong> en el mismo servidor. Separarlos agrega tráfico y no aporta nada.</li>
+            <li><strong>Los dos roles del bosque van en un controlador que también sea catálogo global</strong>, y si es posible en el mismo servidor donde están los del dominio, para que una sola caída no obligue a dos apropiaciones.</li>
+          </ul>
+          <p>Hay una regla clásica que conviene conocer aunque casi nunca se aplique: el maestro de infraestructura no debería estar en un controlador que sea catálogo global cuando el dominio tiene más de un controlador. En una red con un solo dominio, todos los controladores son catálogo global y la regla no tiene consecuencias prácticas.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>El emulador de PDC es también la autoridad de tiempo del dominio. Si el servidor que lo tiene toma la hora de un equipo cualquiera, todo el dominio hereda ese desfase, y un desfase de más de cinco minutos rompe la autenticación. El titular debe sincronizarse con una fuente confiable y los demás controladores con él.</p>
+          </div>
+
+          <h3>Ver quién tiene cada rol</h3>
+          <p>Antes de tocar nada, se comprueba el titular actual. Un solo comando, <code>netdom query fsmo</code>, devuelve los cinco roles con el servidor que los tiene. Si algún nombre no corresponde a un equipo que exista, ese es el problema que hay que resolver. Desde PowerShell se consulta el bosque y el dominio por separado, y desde las consolas gráficas de Usuarios y equipos y de Dominios y confianzas, en la opción de maestros de operaciones.</p>
+
+          <h3>Traspaso ordenado: los dos servidores están encendidos</h3>
+          <p>Cuando el titular funciona, el rol se pasa con un traspaso, que es una operación limpia y reversible. El servidor que entrega y el que recibe se coordinan, la replicación se completa y no queda nada pendiente. Es lo que se hace antes de apagar un controlador para mantenimiento, antes de desmantelar un equipo y siempre que el servidor esté disponible.</p>
+          <ul>
+            <li><strong>Comprobar la replicación antes de mover nada</strong>, para que el rol no llegue a un servidor con información atrasada.</li>
+            <li><strong>Traspasar desde una consola o desde PowerShell</strong>, indicando el servidor destino y los roles que se mueven. En PowerShell es un solo comando sobre el servidor que recibe, con la lista de roles que se transfieren.</li>
+            <li><strong>Verificar después con el mismo comando de consulta</strong>, y repetir la comprobación de replicación.</li>
+            <li><strong>Revisar la hora</strong> si se movió el emulador de PDC: el nuevo titular debe apuntar a una fuente de tiempo confiable y los demás controladores deben apuntar a él.</li>
+          </ul>
+
+          <h3>Apropiación: el titular ya no existe</h3>
+          <p>Cuando el servidor que tenía el rol no va a volver, el rol se toma por la fuerza. La operación se llama apropiación y su consecuencia es la que casi nadie tiene presente: <strong>no se deshace</strong>. El servidor que perdió el rol no puede volver a la red con su base de datos anterior, porque tendría información que el dominio ya dio por perdida y podría repartir identificadores repetidos o contraseñas viejas.</p>
+          <p>Antes de apropiarse hay que agotar tres comprobaciones:</p>
+          <ul>
+            <li><strong>¿El servidor puede volver?</strong> Si está apagado pero existe, se enciende y se hace un traspaso. Apropiarse de un rol que se podía traspasar es un error que se paga con una reinstalación.</li>
+            <li><strong>¿El servidor está realmente muerto?</strong> Sin respuesta de red, sin consola y sin posibilidad de recuperar el disco. Una máquina virtual que se puede restaurar no está muerta.</li>
+            <li><strong>¿Hay respaldo del estado del sistema?</strong> No para restaurar el controlador muerto, sino para saber qué se pierde si algo sale mal en el proceso.</li>
+          </ul>
+          <p>La apropiación se hace con la herramienta de línea de comandos de servicios de directorio, <code>ntdsutil</code>, que trae un modo de administración de roles: se abre el modo de roles, se conecta al servidor que va a quedarse con ellos, se elige el rol y se ejecuta la apropiación. La misma herramienta permite tomar los cinco roles, uno por uno, y avisa con un mensaje de advertencia antes de ejecutar. Ese aviso no es decorativo: es el último punto en que se puede cancelar sin consecuencias.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Un controlador al que se le apropió un rol no se vuelve a conectar a la red. Si el equipo tiene que volver a funcionar, se reinstala desde cero y se une al dominio como controlador nuevo. Reanimarlo con su base anterior es la forma más rápida de romper un dominio que estaba funcionando.</p>
+          </div>
+          <p>Después de apropiarse de un rol del dominio hay que revisar dos cosas que no se arreglan solas: la replicación entre los controladores que quedan y el estado de las contraseñas. Cuando el rol apropiado es el emulador de PDC, conviene forzar la replicación de la contraseña de la cuenta de equipo de cada controlador y comprobar que los usuarios pueden iniciar sesión con una contraseña recién cambiada.</p>
+
+          <h3>Retirar un controlador que no va a volver</h3>
+          <p>Aquí está el trabajo que responde a la pregunta más frecuente: cómo se hace para que la red deje de ver un servidor que ya no existe. Dar de baja el equipo, apagarlo o borrarlo de la consola de virtualización no lo saca de Active Directory. Para el directorio el controlador sigue existiendo, sigue anunciándose en el DNS y sigue siendo una opción de autenticación para los equipos. El resultado es una red que «a veces tarda en entrar» o que «no encuentra el dominio» sin motivo aparente.</p>
+          <p>El retiro se hace en cuatro frentes, y los cuatro son obligatorios:</p>
+          <ul>
+            <li><strong>Los roles.</strong> Se traspasan o se apropian antes de cualquier otra cosa. Un controlador no se retira con roles a su cargo.</li>
+            <li><strong>El objeto del servidor en el directorio.</strong> Se elimina el objeto del controlador con la limpieza de metadatos, que borra su cuenta, su configuración de servicios de directorio y sus vínculos con el sitio. Se hace desde el modo de limpieza de metadatos de <code>ntdsutil</code>, o eliminando el objeto del servidor desde las consolas de administración, que en las versiones actuales ejecutan la misma limpieza.</li>
+            <li><strong>El DNS.</strong> Se eliminan su registro de dirección y sus registros de servicio, que son los que anuncian dónde están los servicios del dominio. Si quedan, los equipos siguen intentando autenticarse contra un servidor que no responde.</li>
+            <li><strong>Los sitios y servicios.</strong> Se elimina el objeto del servidor del sitio al que pertenecía y se revisa que no quede ninguna referencia en la topología de replicación.</li>
+          </ul>
+          <p>El orden importa. Si se borra el objeto del directorio sin haber resuelto los roles, el dominio queda sin titular y hay que apropiarse después, con menos información. Si se borra sin limpiar el DNS, la red sigue igual de lenta.</p>
+
+          <h3>Comprobaciones después del retiro</h3>
+          <p>El retiro se termina de comprobar, no se supone. Estas son las revisiones que muestran si quedó algo suelto:</p>
+          <ul>
+            <li><strong>Los roles</strong> están en un servidor que existe y responde.</li>
+            <li><strong>La replicación</strong> no muestra errores ni socios que ya no existen: lo dice el resumen de replicación y la comprobación de estado del directorio.</li>
+            <li><strong>El DNS</strong> no tiene registros del servidor retirado, ni en la zona del dominio ni en las carpetas de servicio de los sitios.</li>
+            <li><strong>Los sitios y servicios</strong> muestran solo controladores vivos, con su configuración de replicación correcta.</li>
+            <li><strong>Los equipos</strong> no tienen al servidor retirado como servidor de nombres: ni en la configuración de los equipos, ni en las opciones que entrega la asignación automática, ni en las directivas de grupo.</li>
+            <li><strong>El servicio de asignación</strong> no lo tiene en la lista de servidores autorizados.</li>
+            <li><strong>Los usuarios</strong> inician sesión con normalidad y un cambio de contraseña se aplica de inmediato.</li>
+          </ul>
+          <p>La prueba final es la del usuario: apagar el equipo del administrador, entrar con una cuenta común desde un puesto cualquiera y cambiar la contraseña. Si eso funciona sin demoras, el retiro quedó completo.</p>
+
+          <h3>Los errores que se repiten</h3>
+          <ul>
+            <li><strong>Apropiarse de un rol sin confirmar que el titular no vuelve.</strong> Es el error más caro: obliga a reinstalar un servidor que estaba sano.</li>
+            <li><strong>Dejar el DNS apuntando al servidor retirado.</strong> Produce demoras de uno o dos segundos en cada consulta, y se reporta como «la red va lenta».</li>
+            <li><strong>Olvidar el objeto del sitio.</strong> El controlador fantasma sigue apareciendo como opción de autenticación y los equipos lo intentan antes de ir al que responde.</li>
+            <li><strong>No revisar la replicación después.</strong> Una topología con un socio inexistente genera errores que llenan los registros y esconden los problemas reales.</li>
+            <li><strong>No mover el rol antes de desmantelar un servidor que funcionaba.</strong> El traspaso ordenado toma minutos; la apropiación posterior, horas y con riesgo.</li>
+            <li><strong>Reconectar el equipo retirado.</strong> Si vuelve a la red con su base de datos anterior, el dominio tiene dos versiones de la verdad.</li>
+          </ul>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Un controlador de dominio no se da de baja: se retira. Traspasar los roles, limpiar el directorio, limpiar el DNS, revisar los sitios y comprobar la replicación. Si alguna de esas cinco cosas no se hizo, el servidor sigue presente para la red aunque el equipo esté apagado hace meses.</p>
+          </div>
+        </section>
+
+        <section id="respaldo-dominio">
+          <h2><span class="n">07</span>Respaldar el dominio y llevar la base de usuarios a otro servidor</h2>
+
+          <p>Un dominio no se respalda como se respalda una carpeta. La base de usuarios está abierta, en uso y replicada entre varios servidores, y lo que se copia de ella no es un archivo: es un estado. Esta sección explica qué significa respaldar un dominio, qué se puede exportar de la base de usuarios y qué no, por qué las contraseñas no se pueden leer ni exportar, y cómo se monta un servidor nuevo y se le devuelve la base de usuarios sin perder lo que importa.</p>
+          <p>La pregunta que suele estar detrás es concreta: cómo se sacan los usuarios para volver a ponerlos en otro servidor conservando las contraseñas. La respuesta corta es que las contraseñas no se sacan: se conservan de otra manera. Cuál de esas maneras se puede usar depende de si el dominio original todavía está vivo, y de eso trata la mitad de este documento.</p>
+
+          <h3>Qué es respaldar un dominio de verdad</h3>
+          <p>El directorio guarda los objetos —usuarios, grupos, equipos, directivas— en una base que cada controlador tiene completa. Respalda ese contenido el respaldo del estado del sistema, que incluye la base del directorio, la carpeta de sistema del dominio con sus directivas y scripts, el registro, el arranque y los certificados del equipo. Se ejecuta con la herramienta de respaldo del propio sistema o con el software corporativo que soporte las instantáneas del servicio de directorio, y se puede hacer en caliente, sin detener el servicio.</p>
+          <p>Hay tres piezas más que se suelen confundir con respaldos y que conviene tener claras:</p>
+          <ul>
+            <li><strong>Un segundo controlador de dominio.</strong> Es la mejor copia del dominio que se puede tener, porque está viva y replicada. Protege de la falla del hardware, no del error humano: un borrado se replica igual de rápido que una creación.</li>
+            <li><strong>La papelera de reciclaje del directorio.</strong> Recupera objetos borrados —cuentas, grupos, unidades organizativas— sin restaurar nada, dentro de un plazo que por omisión es de ciento ochenta días. Tiene dos condiciones: hay que habilitarla antes del borrado y no recupera lo que se borró antes de habilitarla. Habilitarla es una decisión de una sola vez.</li>
+            <li><strong>Las exportaciones de objetos.</strong> Listas de cuentas y grupos en un archivo. Sirven como documentación y como plan de reconstrucción, no como respaldo: no llevan contraseñas ni secretos.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Un respaldo del dominio que nunca se restauró no es un respaldo: es una carpeta con archivos. La prueba se hace en un entorno aislado, con un controlador restaurado que no toca la red de producción, y se repite cada vez que cambia la versión del sistema o la plataforma de virtualización.</p>
+          </div>
+
+          <h3>Qué se puede exportar de la base de usuarios</h3>
+          <p>De la base se pueden sacar los objetos y casi todos sus atributos: nombre, cuenta de inicio de sesión, correo, teléfono, departamento, estado de la cuenta, grupos a los que pertenece y pertenencias de cada grupo. Se hace con consultas desde PowerShell o con las herramientas de exportación e importación de directorio que trae Windows, y el resultado es un archivo de texto que se puede leer, comparar y volver a importar.</p>
+          <p>Eso cubre la reconstrucción de la estructura: cuentas, grupos y permisos por grupo. Lo que no cubre es lo que hace que un usuario pueda entrar el primer día:</p>
+          <ul>
+            <li><strong>Las contraseñas.</strong> No se pueden exportar ni leer. Ver el apartado siguiente.</li>
+            <li><strong>Los perfiles de usuario.</strong> Viven en cada equipo o en carpetas redirigidas a un servidor de archivos. El dominio no los guarda.</li>
+            <li><strong>Los buzones de correo.</strong> Viven en el servidor de correo. El directorio tiene la cuenta, no los mensajes.</li>
+            <li><strong>Los archivos y las carpetas personales.</strong> Van en el respaldo de datos, que es otro respaldo distinto.</li>
+            <li><strong>Los identificadores de seguridad.</strong> Se pueden exportar como dato, pero no se pueden volver a crear iguales en un dominio nuevo. Eso rompe los permisos que estaban asignados a esos identificadores, y es la razón por la que una migración entre dominios se hace con herramientas específicas y no con una importación de lista.</li>
+          </ul>
+
+          <h3>La verdad sobre las contraseñas</h3>
+          <p>Windows no guarda las contraseñas: guarda un derivado que sirve para comprobarlas, y no ofrece ninguna forma soportada de leerlo o exportarlo. Ni el administrador del dominio puede ver la contraseña de un usuario. Cualquier herramienta que prometa extraerlas está leyendo la base por fuera del sistema y deja el entorno en un estado que nadie va a soportar. Conviene decirlo así desde el principio, porque es la conversación que se tiene con el cliente cuando pregunta si «se llevan las claves».</p>
+          <p>Lo que sí existe son cuatro caminos reales, y cada uno conserva las contraseñas de una forma distinta:</p>
+          <ul>
+            <li><strong>Agregar un controlador nuevo al mismo dominio.</strong> Las cuentas y sus contraseñas siguen funcionando porque el dominio es el mismo: el servidor nuevo replica todo desde el que ya existe. Es el camino normal cuando el dominio está vivo, y es el único que conserva absolutamente todo sin herramientas adicionales.</li>
+            <li><strong>Restaurar el dominio desde un respaldo del estado del sistema.</strong> Las contraseñas vuelven al estado que tenían en el momento del respaldo. Las que se cambiaron después de esa fecha se pierden y hay que restablecerlas.</li>
+            <li><strong>Migrar con la herramienta de migración de directorio de Microsoft.</strong> Traslada cuentas entre dominios o entre bosques, y puede trasladar la contraseña junto con la cuenta si el dominio de origen está accesible y el servicio de migración de contraseñas está funcionando en él. También permite conservar el identificador anterior como historial, para que los permisos que ya existían sigan valiendo. Tiene requisitos —confianza entre los dominios, permisos, el servicio instalado— y límites: no traslada todo, y si el origen ya no existe, no hay contraseña que trasladar.</li>
+            <li><strong>Crear las cuentas de nuevo.</strong> Cuando no queda ninguna de las opciones anteriores, se recrean las cuentas con una contraseña temporal y el cambio obligatorio en el primer inicio de sesión. Es más trabajo para los usuarios y hay que comunicarlo con tiempo.</li>
+          </ul>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Si el dominio original sigue vivo, no se exportan usuarios: se agrega un controlador nuevo y se deja que replique. Si ya no existe, lo que se restaura es el dominio, no la lista de cuentas. La exportación de cuentas es el último recurso, y siempre implica que cada usuario cambie su contraseña.</p>
+          </div>
+
+          <h3>Servidor nuevo con el dominio vivo: el orden de los pasos</h3>
+          <p>Este es el caso bueno, y el que se resuelve sin perder nada. El servidor nuevo entra al dominio como controlador adicional, replica todo y después se retira el viejo.</p>
+          <ul>
+            <li><strong>Preparar el servidor.</strong> Nombre definitivo, dirección fija, servidores de nombres apuntando al controlador actual, hora sincronizada y el disco dimensionado para la base y sus registros.</li>
+            <li><strong>Unirlo al dominio</strong> como miembro y comprobar que resuelve los nombres del dominio antes de instalar nada más.</li>
+            <li><strong>Instalar el rol de controlador de dominio</strong> con replicación desde un controlador existente, con el servicio de nombres incluido si va a ser servidor de nombres, y en el sitio correcto de la topología.</li>
+            <li><strong>Comprobar la replicación y el DNS</strong> antes de mover nada: que el nuevo servidor tenga la base completa, que la carpeta de sistema del dominio esté replicando y que sus registros de servicio estén publicados.</li>
+            <li><strong>Traspasar los roles de maestro de operaciones</strong> si el nuevo servidor va a ser el principal, y ajustar la fuente de tiempo del emulador de PDC.</li>
+            <li><strong>Repuntar lo que apunta al viejo:</strong> los servidores de nombres que entrega la asignación automática, los equipos con dirección de servidor de nombres fija, las aplicaciones que se conectan por LDAP, los equipos de respaldo en red, la VPN y cualquier impresora o escáner que autentique contra el directorio.</li>
+            <li><strong>Retirar el controlador viejo</strong> con la desinstalación ordenada, que transfiere lo que falte y limpia su objeto. Si murió antes de poder hacerlo, se aplica la limpieza de metadatos que se describió en la sección anterior.</li>
+          </ul>
+
+          <h3>Servidor nuevo sin el dominio: restaurar la base</h3>
+          <p>Cuando el dominio ya no existe y lo que hay es un respaldo, el servidor nuevo tiene que parecerse al que se respaldó. Este es el escenario donde más se rompe el trabajo por apuro.</p>
+          <ul>
+            <li><strong>Usar el mismo nombre y, si es posible, la misma dirección</strong> que tenía el controlador respaldado. Ahorra problemas de resolución de nombres, de certificados y de equipos que lo tenían configurado.</li>
+            <li><strong>Instalar la misma versión del sistema</strong> o una compatible, con el mismo tipo de arranque. Un respaldo hecho en un equipo con arranque moderno no arranca en un equipo configurado a la antigua.</li>
+            <li><strong>Restaurar el estado del sistema</strong> y, en un dominio de un solo controlador, indicar que la restauración es autoritativa: es la única copia de la verdad que queda.</li>
+            <li><strong>Comprobar antes de anunciar nada:</strong> que la base del directorio monte, que la carpeta de sistema del dominio replique, que el DNS tenga las zonas, que los roles estén en el servidor restaurado y que las cuentas y las directivas estén completas.</li>
+            <li><strong>Probar con un usuario real:</strong> iniciar sesión con una cuenta común, cambiar su contraseña y volver a entrar. Si eso funciona, el dominio está de pie.</li>
+            <li><strong>Ajustar la hora</strong> del emulador de PDC hacia una fuente confiable, revisar las confianzas si había otras organizaciones y volver a habilitar la papelera de reciclaje si estaba activa.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Restaurar un controlador en un dominio que tiene otros controladores vivos no es lo mismo que restaurar el único que había: el restaurado puede quedar con información más vieja que la del resto y provocar inconsistencias. Si el dominio tiene más de un controlador, primero se recupera el servicio con los que están vivos y solo después se decide qué se restaura.</p>
+          </div>
+
+          <h3>Los errores que se repiten</h3>
+          <ul>
+            <li><strong>Respaldar los datos y no el dominio.</strong> Los archivos vuelven y nadie puede entrar: es el error más caro y el más común.</li>
+            <li><strong>No probar nunca la restauración.</strong> El día que hace falta se descubre que el respaldo estaba incompleto o que faltaba la carpeta de sistema del dominio.</li>
+            <li><strong>Restaurar en un equipo distinto sin preparar el arranque.</strong> El respaldo se restaura y el servidor no arranca, porque el almacenamiento o el firmware son diferentes.</li>
+            <li><strong>Dejar cuentas huérfanas.</strong> Usuarios creados en el dominio nuevo que no tienen buzón, ni perfil, ni carpeta, ni pertenencia a los grupos que les daban acceso. La cuenta existe y la persona no puede trabajar.</li>
+            <li><strong>Olvidar los perfiles y los buzones.</strong> El dominio no los contiene. El correo se migra en el servidor de correo y los perfiles se copian o se redirigen a una carpeta de red, con su propio plan.</li>
+            <li><strong>No repuntar los servicios que usaban el controlador viejo.</strong> Aplicaciones, equipos de respaldo, impresoras con autenticación y la asignación automática siguen entregando un servidor de nombres que ya no existe.</li>
+            <li><strong>Prometer que se conservan las contraseñas</strong> sin haber comprobado que se puede usar la herramienta de migración y que el dominio de origen está vivo.</li>
+            <li><strong>Habilitar la papelera de reciclaje después del desastre.</strong> Protege lo que se borre a partir de ese momento, no lo que ya se perdió.</li>
+          </ul>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de tocar un dominio se responde por escrito: ¿el dominio original está vivo? Si lo está, se agrega un controlador y se replica. Si no, se restaura el dominio y se acepta que las contraseñas vuelven a la fecha del respaldo. Y en los dos casos se prueban el inicio de sesión, el cambio de contraseña y el acceso a una carpeta compartida antes de dar el trabajo por terminado.</p>
+          </div>
+        </section>
+
+        <section id="recursos">
+          <h2><span class="n">08</span>Recursos compartidos, permisos y cuotas</h2>
+          <p>El servidor de archivos es el rol que más se usa y el que más problemas causa, porque cada decisión sobre permisos se acumula. Una carpeta mal configurada en 2019 sigue dando acceso indebido en 2026 si nadie la revisó.</p>
+          <h3>Los dos niveles de permiso</h3>
+          <p>En Windows hay dos capas que se aplican a la vez: el permiso del recurso compartido, que controla quién puede entrar por la red, y el permiso del sistema de archivos, que controla qué puede hacer ya adentro. Cuando ambas capas existen, prevalece la más restrictiva.</p>
+          <p>De ahí una recomendación que simplifica todo: dejar el recurso compartido abierto para los usuarios autenticados y controlar el acceso real con los permisos del sistema de archivos. Así hay un solo lugar donde mirar cuando alguien pregunta por qué no puede entrar a una carpeta.</p>
+          <div class="note ej">
+            <b>Ejemplo</b>
+            <p>Un usuario tiene permiso de lectura en el recurso compartido y de modificación en la carpeta. No puede escribir, aunque la carpeta diga lo contrario. El diagnóstico se resuelve mirando las dos capas, y por eso conviene dejar una sola capa con la decisión real.</p>
+          </div>
+          <h3>Cómo se ordena la información</h3>
+          <ul>
+            <li><strong>Una estructura previsible.</strong> Áreas en el primer nivel, proyectos o años en el segundo. Quien entra por primera vez debe poder adivinar dónde está lo que busca.</li>
+            <li><strong>Carpetas por área, no por persona.</strong> La carpeta de una persona se va con la persona; la de un área queda.</li>
+            <li><strong>Carpetas personales cuando haga falta.</strong> Solo para lo que de verdad es individual, y con respaldo incluido.</li>
+            <li><strong>Una carpeta de intercambio.</strong> Para lo temporal entre áreas, con limpieza programada, evita que el intercambio se convierta en el archivo real.</li>
+            <li><strong>Herencia bajo control.</strong> Cada vez que se rompe la herencia en una subcarpeta, se crea una excepción que alguien tendrá que recordar. Se rompe solo cuando hay una razón y se anota.</li>
+          </ul>
+          <h3>Permisos que se sostienen</h3>
+          <ul>
+            <li>Permisos a grupos, nunca a personas. Un permiso a una persona es un problema esperando a que esa persona cambie de puesto.</li>
+            <li>Denegar casi nunca es la solución. Un permiso de denegación se impone sobre cualquier permiso de grupo y produce resultados que nadie sabe explicar. Casi siempre basta con no otorgar.</li>
+            <li>Revisión periódica de accesos, al menos una vez al año y cada vez que alguien cambia de área.</li>
+            <li>Auditoría de acceso activada en las carpetas sensibles, con retención suficiente para investigar un incidente.</li>
+          </ul>
+          <h3>Cuotas y versiones anteriores</h3>
+          <p>La cuota es un límite de espacio por usuario o por carpeta. Su valor no es ahorrar disco: es que un solo usuario no llene el volumen y detenga a todos los demás. Lo razonable es avisar antes de bloquear, para que el problema se resuelva conversando y no de urgencia.</p>
+          <ul>
+            <li><strong>Cuotas de advertencia y de bloqueo</strong> en carpetas personales y en las de intercambio.</li>
+            <li><strong>Informe de uso</strong> para saber quién crece y por qué: casi siempre son fotos, copias de seguridad personales o videos.</li>
+            <li><strong>Versiones anteriores o instantáneas</strong> para recuperar un archivo borrado o sobrescrito sin acudir al respaldo completo. No sustituyen al respaldo: viven en el mismo servidor.</li>
+            <li><strong>Registro de archivos abiertos</strong> cuando alguien deja un documento bloqueado y el resto no puede editar.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Una carpeta compartida con permiso para todos, heredada de una instalación antigua, es la fuga de información más común en organizaciones pequeñas. No requiere un ataque: basta con que un usuario curioso abra lo que no debía.</p>
+          </div>
+        </section>
+
+        <section id="respaldos">
+          <h2><span class="n">09</span>Respaldos y recuperación</h2>
+          <p>Un respaldo es una copia que se puede restaurar. Todo lo demás, la copia que nunca se probó, el disco espejo, la instantánea de la mañana, es una hipótesis hasta que alguien restaura y comprueba.</p>
+          <h3>Lo que no es un respaldo</h3>
+          <ul>
+            <li><strong>La redundancia de discos.</strong> Protege contra la falla de un disco. Si un archivo se borra o se cifra, se replica idéntico en el espejo.</li>
+            <li><strong>La instantánea del hipervisor.</strong> Sirve para revertir un cambio reciente. No está pensada para guardar meses de historia ni sobrevive a la pérdida del almacenamiento.</li>
+            <li><strong>La copia en el mismo servidor.</strong> Si el servidor se pierde, se pierden las dos.</li>
+            <li><strong>La sincronización en la nube.</strong> Sincronizar no es respaldar: si el archivo local se cifra, la copia sincronizada se cifra también.</li>
+          </ul>
+          <h3>Qué se respalda</h3>
+          <ul>
+            <li><strong>Los datos.</strong> Carpetas de archivos, bases de datos de las aplicaciones y su configuración.</li>
+            <li><strong>La identidad.</strong> El estado del sistema de los controladores de dominio, que incluye usuarios, grupos y políticas.</li>
+            <li><strong>La configuración de red y de servicios.</strong> Zonas DNS, ámbitos de direccionamiento, reglas de firewall, certificados.</li>
+            <li><strong>Las aplicaciones de línea de negocio.</strong> Con su procedimiento propio: una base de datos copiada en caliente sin coordinación con la aplicación puede ser un archivo inservible.</li>
+            <li><strong>La documentación y las licencias.</strong> Planos de red, inventario, procedimientos, claves de producto.</li>
+          </ul>
+          <h3>Con qué frecuencia y por cuánto tiempo</h3>
+          <p>La frecuencia se decide por cuánto dato se puede permitir perder, y la retención por cuánto tiempo atrás hace falta poder volver. Son dos decisiones del negocio, no del técnico, y conviene dejarlas escritas.</p>
+          <ul>
+            <li><strong>Diario</strong> para los datos que cambian todos los días.</li>
+            <li><strong>Semanal</strong> completo, con incrementales durante la semana, para tener un punto de restauración íntegro.</li>
+            <li><strong>Mensual o trimestral</strong> conservado por más tiempo, para recuperar algo que se descubrió tarde.</li>
+            <li><strong>Una copia fuera del sitio</strong> y, si es posible, una copia que no se pueda modificar desde la red, porque el ransomware busca y cifra los respaldos accesibles.</li>
+          </ul>
+          <h3>Cómo se prueba la restauración</h3>
+          <p>La prueba es el corazón del tema. Un respaldo se considera válido cuando alguien restauró algo y lo comprobó. La prueba debe incluir al menos tres casos y quedar registrada con la fecha y el tiempo que tomó:</p>
+          <ul>
+            <li><strong>Un archivo individual.</strong> El caso más frecuente: alguien borró un documento.</li>
+            <li><strong>Una base de datos o una aplicación completa.</strong> Restaurada en un entorno aislado, abierta y verificada.</li>
+            <li><strong>Un servidor completo.</strong> Que arranque y preste el servicio, midiendo cuánto tardó de verdad.</li>
+          </ul>
+          <div class="note check">
+            <b>Prueba de verdad</b>
+            <p>Restaurar en el mismo servidor y con el mismo nombre no prueba nada: el respaldo podría estar incompleto y el sistema lo completaría con lo que ya está en disco. La prueba se hace en otro equipo o en un entorno aislado, con los datos de origen fuera de alcance.</p>
+          </div>
+          <h3>Errores que se repiten</h3>
+          <ul>
+            <li>Respaldo programado que lleva meses fallando y nadie revisa el informe.</li>
+            <li>Retención que no cubre el ciclo real: se descubre el problema después de que la copia buena ya se sobrescribió.</li>
+            <li>Respaldos accesibles desde la misma cuenta que administra el servidor, y por lo tanto cifrables por un ataque.</li>
+            <li>Nadie sabe cuánto tarda una restauración completa hasta que la necesita.</li>
+            <li>Se respalda la base de datos pero no la configuración de la aplicación que la usa.</li>
+          </ul>
+        </section>
+
+        <section id="monitoreo">
+          <h2><span class="n">10</span>Monitoreo y mantenimiento preventivo</h2>
+          <p>Un servidor no avisa cuando está a punto de fallar, salvo que alguien esté mirando las señales correctas. El monitoreo es la diferencia entre enterarse por una alerta y enterarse porque nadie puede trabajar.</p>
+          <h3>Qué se vigila</h3>
+          <ul>
+            <li><strong>Disponibilidad.</strong> Que el servicio responda, no solo que el equipo esté encendido. Un servidor que responde a la red pero no autentica está caído para el usuario.</li>
+            <li><strong>Capacidad.</strong> Espacio en disco, memoria, uso de procesador y crecimiento en el tiempo. La tendencia importa más que el valor de hoy.</li>
+            <li><strong>Hardware.</strong> Estado del arreglo de discos, salud de cada disco, temperatura, fuentes redundantes.</li>
+            <li><strong>Servicios y dependencias.</strong> Que los servicios críticos estén corriendo y que arranquen solos después de un reinicio.</li>
+            <li><strong>Respaldos.</strong> Que terminen bien, con qué tamaño y cuándo fue la última restauración probada.</li>
+            <li><strong>Actualizaciones y certificados.</strong> Parches pendientes y vencimientos de certificados, que son la causa de caídas anunciadas con meses de anticipación.</li>
+            <li><strong>Registros de eventos.</strong> Errores repetidos que todavía no afectan el servicio pero anuncian una falla.</li>
+          </ul>
+          <h3>Una rutina que se pueda sostener</h3>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Frecuencia</th><th>Tareas</th></tr></thead>
+              <tbody>
+                <tr><td>Diaria</td><td>Revisar alertas, resultado de respaldos, espacio libre y estado general del servicio.</td></tr>
+                <tr><td>Semanal</td><td>Revisar registros de errores, actualizaciones pendientes y crecimiento de disco.</td></tr>
+                <tr><td>Mensual</td><td>Aplicar actualizaciones en ventana, probar una restauración parcial, revisar cuentas y permisos.</td></tr>
+                <tr><td>Trimestral</td><td>Probar restauración completa, revisar capacidad y tendencia, actualizar la documentación.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Una rutina que no se puede sostener no sirve. Es mejor una revisión semanal real que un tablero con cuarenta indicadores que nadie mira.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Una alerta que llega a un buzón que nadie lee es peor que no tener alertas: da la sensación de que hay monitoreo. Cada alerta necesita un destinatario, un criterio de qué significa y una acción esperada.</p>
+          </div>
+          <h3>Mantenimiento preventivo</h3>
+          <ul>
+            <li>Reinicios planificados para aplicar actualizaciones que lo requieren, avisados con antelación.</li>
+            <li>Limpieza de registros y archivos temporales, con retención definida.</li>
+            <li>Revisión de las tareas programadas: las que fallan en silencio son las que más duelen.</li>
+            <li>Verificación de que el arranque funciona: un reinicio de prueba revela servicios que no levantan solos.</li>
+            <li>Revisión de la documentación, que envejece más rápido que el hardware.</li>
+          </ul>
+        </section>
+
+        <section id="monitoreo-practico">
+          <h2><span class="n">11</span>Monitoreo en la práctica: técnicas y herramientas</h2>
+
+          <p>Monitorear es enterarse de que algo falla antes que el usuario. Suena simple y casi nunca se hace bien: se instala una herramienta, se llena de equipos, se configuran alertas para todo y a las dos semanas nadie mira las notificaciones porque llegan cincuenta por día y ninguna dice qué hacer. Este bloque trata de evitar eso: qué vale la pena vigilar, con qué técnicas, con qué herramientas y en qué orden montarlas para que sirvan desde el primer día.</p>
+          <p>Sobre cuál es «el más usado» no hay un dato serio que se pueda citar, y por eso aquí no se da ninguno. La elección depende del tamaño de la organización, de lo que ya se administra y de quién va a operar la herramienta. Un monitoreo con la herramienta equivocada pero bien configurado sirve; el mejor producto del mercado con alertas que nadie entiende no sirve para nada.</p>
+
+          <h3>Qué se monitorea y qué no</h3>
+          <p>Se monitorea lo que, si falla, detiene el trabajo o lo degrada sin que nadie lo note. En una organización pequeña eso se reduce a seis grupos:</p>
+          <ul>
+            <li><strong>Disponibilidad.</strong> Si el servidor, el enlace, el servicio o el equipo de red está respondiendo.</li>
+            <li><strong>Rendimiento.</strong> Si responde a tiempo. Un servicio que contesta en cuatro segundos está disponible y es inutilizable.</li>
+            <li><strong>Capacidad.</strong> Disco, memoria, ancho de banda y espacio de respaldo. La capacidad no falla de golpe: se llena, y avisar al ochenta por ciento es la diferencia entre planificar y apagar incendios.</li>
+            <li><strong>Servicios.</strong> Que el correo envíe, que la base de datos acepte consultas, que la impresora compartida responda. El equipo puede estar encendido y el servicio caído.</li>
+            <li><strong>Respaldos.</strong> Que la última copia se haya hecho, que tenga el tamaño esperado y que se haya probado una restauración. Es el único monitoreo que se comprueba el día que hace falta.</li>
+            <li><strong>Seguridad.</strong> Intentos de inicio de sesión fallidos, cuentas privilegiadas nuevas, antivirus desactualizado, cambios de configuración en el perímetro.</li>
+          </ul>
+          <p>Y hay cosas que no vale la pena monitorear, aunque las herramientas las ofrezcan: el uso de procesador de un equipo de escritorio sin contexto, el ping a cada equipo de la oficina, la temperatura de un switch de escritorio que no reporta nada útil, o cualquier métrica que nadie vaya a mirar cuando suene. Cada alerta que no lleva a una acción es ruido, y el ruido entrena a ignorar las alertas que sí importan.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Toda alerta debe tener una acción asociada y un responsable. Si no se puede escribir en una línea qué hay que hacer cuando suena, no es una alerta: es un dato de panel.</p>
+          </div>
+
+          <h3>Técnicas: cómo se obtiene el dato</h3>
+          <p>Hay cuatro formas de conseguir información de un equipo, y la mayoría de las herramientas usan las cuatro a la vez.</p>
+          <ul>
+            <li><strong>Sondeo sin agente.</strong> El servidor de monitoreo pregunta desde afuera: si el equipo responde a un ping, si un puerto acepta conexión, si una página devuelve el código esperado, si un nombre resuelve. No requiere instalar nada y sirve para todo lo que tenga dirección: switches, impresoras, cámaras, el enlace del proveedor. Es lo primero que se monta.</li>
+            <li><strong>Consulta de protocolos de administración.</strong> Para equipos de red, el protocolo estándar es SNMP: el equipo expone contadores —tráfico, errores, estado de los puertos, temperatura, uso de energía— y el monitor los consulta cada cierto tiempo. En Windows se consulta además por WMI, que da acceso a los contadores de rendimiento, a los servicios y al registro de eventos. Es más detallado que el ping y no necesita software en el equipo vigilado.</li>
+            <li><strong>Agente instalado.</strong> Un pequeño programa en el equipo recoge métricas con más detalle y más frecuencia —procesos, discos, servicios, registros— y las envía al servidor de monitoreo. Aporta precisión y cuesta mantenimiento: hay que desplegarlo, actualizarlo y saber qué hace.</li>
+            <li><strong>Checks sintéticos.</strong> Se simula lo que hace el usuario: abrir la página de inicio de sesión, resolver un nombre, comprobar la validez de un certificado, medir el tiempo de una consulta a la base de datos. Detectan la falla que ningún contador muestra: el sistema está «bien» y el usuario no puede trabajar.</li>
+          </ul>
+          <p>En redes con equipos de varias marcas conviene combinar: sondeo para disponibilidad, SNMP para switches y firewall, agente donde se necesite detalle, y un check sintético por cada servicio crítico. Con eso se cubre el 90 % de los incidentes reales.</p>
+
+          <h3>Umbrales, líneas base y ventanas</h3>
+          <p>Un umbral fijo —avisar cuando el disco pasa del ochenta por ciento— es fácil de poner y funciona para la capacidad. Para el rendimiento no funciona: un servidor con procesador al noventa por ciento puede estar trabajando normalmente, y otro al cuarenta por ciento puede estar arrastrándose por la cola de disco. Lo que sirve es la línea base: medir durante dos o tres semanas el comportamiento normal de cada equipo y avisar cuando se aparta de lo habitual.</p>
+          <p>Hay tres detalles que evitan la mayor parte de las alertas falsas:</p>
+          <ul>
+            <li><strong>Condición sostenida.</strong> Avisar solo si la condición se mantiene varios minutos, no en el primer valor fuera de rango. Un pico de un segundo no es un incidente.</li>
+            <li><strong>Histéresis.</strong> Que la alerta se cierre con un margen distinto del que la abrió, para que no oscile cuando el valor está justo en el límite.</li>
+            <li><strong>Ventanas de mantenimiento.</strong> Silenciar el equipo durante una actualización planificada. Sin esto, cada ventana de trabajo genera una ráfaga de alertas y la gente deja de creerles.</li>
+          </ul>
+
+          <h3>Alertas que se atienden</h3>
+          <p>El valor del monitoreo no está en detectar, sino en que alguien actúe. Eso exige tres decisiones que se toman antes de configurar la primera alerta:</p>
+          <ul>
+            <li><strong>A quién le llega cada cosa.</strong> Una caída del enlace de internet no puede llegar al mismo buzón que un disco al ochenta y cinco por ciento. Se separan por severidad y por responsable.</li>
+            <li><strong>Por qué canal.</strong> El correo se lee cuando se puede; un mensaje al teléfono se lee siempre. Lo crítico va a un canal que suene, lo informativo a un panel que se revisa.</li>
+            <li><strong>Con qué instrucción.</strong> Cada alerta debe incluir qué revisar primero. Sin eso, quien recibe la alerta empieza el diagnóstico desde cero a las tres de la mañana.</li>
+          </ul>
+          <p>Y una regla de higiene: cada trimestre se revisan las alertas que se dispararon y no llevaron a ninguna acción. Esas se ajustan o se eliminan. Un sistema de monitoreo que crece sin depurarse termina apagado.</p>
+
+          <h3>Herramientas, agrupadas por lo que resuelven</h3>
+          <p>Las herramientas se agrupan por el problema que atacan, no por popularidad. Casi todas las de esta lista son de código abierto y las que son de pago se dicen como tales.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Para qué</th><th>Herramientas conocidas</th><th>Qué las distingue</th></tr></thead>
+              <tbody>
+                <tr><td>Monitoreo de infraestructura completo</td><td>Zabbix, Checkmk, Icinga, Nagios Core, Centreon</td><td>Reúnen disponibilidad, SNMP, agentes, umbrales y alertas en un solo producto. Zabbix, Icinga, Nagios Core y la edición básica de Checkmk y Centreon son de código abierto; las versiones empresariales son de pago</td></tr>
+                <tr><td>Métricas y paneles</td><td>Prometheus, Grafana, Alertmanager, exportadores</td><td>Modelo de recolección por consulta, lenguaje de consulta propio y paneles muy flexibles. Es la combinación habitual en entornos con muchos servidores; exige más conocimiento que un producto todo en uno</td></tr>
+                <tr><td>Métricas por equipo, visuales y rápidas</td><td>Netdata</td><td>Se instala en el equipo y muestra gráficos al instante, sin configurar casi nada. Muy útil para diagnosticar; menos ordenado como inventario de toda la red</td></tr>
+                <tr><td>Tráfico y contadores históricos</td><td>Cacti, VictoriaMetrics, InfluxDB con Telegraf</td><td>Guardan series de tiempo y las grafican. Cacti es el clásico para tráfico por puerto; VictoriaMetrics e InfluxDB se usan como base de datos de métricas</td></tr>
+                <tr><td>Equipos de red por SNMP</td><td>LibreNMS, Observium, SmokePing</td><td>Descubren los equipos por rango de direcciones, dibujan la topología y muestran puertos, errores y consumo. SmokePing mide latencia y pérdida con precisión y es el mejor aliado para discutir con un proveedor</td></tr>
+                <tr><td>Red de pago, con soporte</td><td>PRTG</td><td>Se licencia por cantidad de sensores. Es rápido de poner en marcha y cómodo para quien no quiere administrar la plataforma</td></tr>
+                <tr><td>Disponibilidad simple de servicios</td><td>Uptime Kuma, Healthchecks</td><td>Sirven para empezar en una tarde: vigilan sitios, puertos y tareas programadas, y avisan por correo o mensajería. No reemplazan un monitoreo de infraestructura, pero resuelven el 80 % de lo urgente</td></tr>
+                <tr><td>Registros centralizados</td><td>Graylog, OpenSearch con sus paneles, Grafana Loki</td><td>Reciben los registros de todos los equipos en un solo lugar y permiten buscar por hora y por texto. Sin esto, investigar un incidente es entrar equipo por equipo</td></tr>
+                <tr><td>Seguridad y cumplimiento</td><td>Wazuh, Suricata, Zeek, Security Onion</td><td>Wazuh vigila archivos, cuentas y configuraciones y genera alertas de seguridad; Suricata y Zeek analizan el tráfico de red. Son de código abierto y se complementan con el monitoreo de infraestructura</td></tr>
+                <tr><td>Nube y servicios externos</td><td>Datadog, New Relic, Grafana Cloud, Better Stack</td><td>Se pagan por uso y evitan administrar la plataforma. Tienen sentido cuando la operación ya vive en la nube o cuando no hay equipo para mantener el monitoreo</td></tr>
+                <tr><td>Lo que ya viene en Windows</td><td>Monitor de rendimiento, Visor de eventos, Administración de recursos</td><td>No cuestan nada y sirven para diagnosticar un equipo concreto. No avisan solos ni guardan histórico más allá de lo configurado, pero para una revisión puntual son suficientes</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Dos observaciones sobre licencias que ahorran sorpresas. Varios productos de código abierto tienen una edición empresarial de pago: la diferencia suele estar en el soporte, en la administración central de varios sitios y en funcionalidades de reporte, no en lo básico del monitoreo. Y en los productos que se licencian por cantidad de equipos o de sensores, el costo crece con la red: conviene calcularlo antes de empezar, porque migrar después de dos años de histórico no es gratis.</p>
+
+          <h3>Cómo empezar de cero sin comprar nada</h3>
+          <p>El orden importa más que la herramienta. Cada paso deja algo que funciona y que se puede operar antes de sumar el siguiente.</p>
+          <ul>
+            <li><strong>Primero, el inventario.</strong> Una lista de lo crítico: servidores, enlaces, servicios, respaldos y equipos de red. Sin lista no hay monitoreo, hay acumulación de equipos en una consola.</li>
+            <li><strong>Segundo, la disponibilidad de lo crítico.</strong> Un vigilante sencillo que avise por correo y por mensajería cuando algo deja de responder. Con esto ya se gana lo más importante: enterarse antes que el usuario.</li>
+            <li><strong>Tercero, la capacidad.</strong> Disco y crecimiento de los servidores y del almacenamiento de respaldo, con aviso al ochenta por ciento. Es la falla más predecible de todas.</li>
+            <li><strong>Cuarto, los respaldos.</strong> Que la última copia se haya completado, con el tamaño esperado, y una restauración de prueba cada trimestre. Esta alerta es la que nadie configura y la única que se agradece el día del incidente.</li>
+            <li><strong>Quinto, los servicios.</strong> Un check sintético por cada servicio que la gente usa a diario: correo, archivos, la aplicación de gestión, la VPN.</li>
+            <li><strong>Sexto, la red.</strong> Los switches y el firewall por SNMP: puertos caídos, errores, consumo de los enlaces y latencia hacia el proveedor.</li>
+            <li><strong>Séptimo, los registros y la seguridad.</strong> Centralizar los registros y vigilar inicios de sesión fallidos y cuentas privilegiadas. Este paso llega cuando los anteriores ya se operan solos.</li>
+          </ul>
+          <p>Con una combinación sencilla —un vigilante de disponibilidad, un producto de infraestructura por SNMP y agente, un medidor de latencia y un centralizador de registros— se cubre una red de oficina completa, todo con herramientas libres, en una máquina virtual modesta. Lo que no se puede ahorrar es el tiempo de configurarlo bien y de revisarlo cada trimestre.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Montar cinco herramientas que nadie mira es peor que no tener ninguna: da la sensación de estar cubierto y no avisa de nada. Es preferible un solo vigilante bien configurado, con dos alertas que se atienden, que una plataforma completa con doscientas que se ignoran.</p>
+          </div>
+        </section>
+
+        <section id="endurecimiento">
+          <h2><span class="n">12</span>Endurecimiento básico</h2>
+          <p>Endurecer un servidor es reducir lo que se puede hacer con él sin autorización. No es un producto ni una lista que se aplica una vez: es un conjunto de decisiones que se revisan. El objetivo no es un servidor inaccesible, sino uno donde cada acceso tiene dueño y motivo.</p>
+          <h3>Cuentas</h3>
+          <ul>
+            <li>Deshabilitar o renombrar la cuenta de administrador local integrada y usar cuentas nominativas con permisos elevados.</li>
+            <li>Contraseñas largas, sin reutilización, y administración automática de la contraseña local de cada equipo para que no sea la misma en todos.</li>
+            <li>Cuentas de servicio con permisos mínimos y contraseñas gestionadas; nunca con la contraseña de una persona.</li>
+            <li>Revisar cuentas inactivas y retirar accesos de quienes ya no están. Este control es el que más incidentes evita y el que más se posterga.</li>
+            <li>Segundo factor en todo acceso remoto, sin excepción.</li>
+          </ul>
+          <h3>Superficie expuesta</h3>
+          <ul>
+            <li>Desinstalar roles y aplicaciones que no se usan. Cada servicio que corre es una puerta que hay que vigilar.</li>
+            <li>Firewall activo en todos los perfiles, con reglas explícitas y documentadas.</li>
+            <li>Nada de escritorio remoto ni de compartición de archivos publicado directamente a internet. El acceso remoto va por una red privada o por un servicio con autenticación reforzada.</li>
+            <li>Deshabilitar protocolos antiguos de compartición de archivos y exigir firma en las conexiones.</li>
+            <li>Revisar qué servicios escuchan en la red y por qué. Lo que no se puede explicar, se cierra.</li>
+          </ul>
+          <h3>Actualizaciones y registro</h3>
+          <ul>
+            <li>Parchear primero lo expuesto a internet y lo que sostiene la identidad.</li>
+            <li>Mantener un inventario de versiones: no se puede proteger lo que no se sabe que existe.</li>
+            <li>Auditoría activada en inicios de sesión, cambios de privilegios y accesos a datos sensibles.</li>
+            <li>Registros con retención suficiente y, si es posible, copiados a un equipo distinto, porque un atacante con privilegios borra los suyos.</li>
+          </ul>
+          <div class="note ej">
+            <b>Ejemplo</b>
+            <p>Un servidor con escritorio remoto publicado a internet y una cuenta de administrador con contraseña corta no necesita un ataque dirigido: los escaneos automáticos lo encuentran en horas. Cerrar ese acceso y exigir segundo factor elimina la vía más usada en organizaciones pequeñas.</p>
+          </div>
+          <h3>Respaldos y recuperación como parte del endurecimiento</h3>
+          <p>Un ataque que cifra los datos se convierte en una interrupción de días cuando no hay copia. Por eso el respaldo forma parte de la seguridad: copia fuera del alcance de la cuenta comprometida, con posibilidad de restaurar a un punto anterior al incidente.</p>
+        </section>
+
+        <section id="migraciones">
+          <h2><span class="n">13</span>Migraciones y cambios de servidor sin detener la operación</h2>
+          <p>Migrar es trasladar un servicio de un servidor a otro, o de una versión a otra, con el menor tiempo de interrupción posible y sin perder datos ni permisos. La diferencia entre una migración y un fin de semana perdido está en el plan, no en la herramienta.</p>
+          <h3>Por qué se migra</h3>
+          <ul>
+            <li>El sistema operativo o la aplicación llega al final de su soporte y deja de recibir actualizaciones de seguridad.</li>
+            <li>El hardware cumplió su vida útil o se vuelve caro de mantener.</li>
+            <li>Se consolida: varios servidores físicos pasan a un hipervisor.</li>
+            <li>Se cambia de instalación física o se reorganiza el dominio.</li>
+            <li>Se busca una versión con mejoras que la operación necesita.</li>
+          </ul>
+          <h3>Actualizar en el mismo equipo o migrar a uno nuevo</h3>
+          <p>La actualización en el mismo equipo es más rápida de planificar y más difícil de revertir: si falla a mitad de camino, no queda un sistema anterior al cual volver. La migración a un equipo nuevo, a veces llamada migración lateral, exige más preparación pero permite tener el servidor viejo intacto hasta comprobar que el nuevo funciona. Para servicios críticos, casi siempre conviene la segunda.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Criterio</th><th>Actualización en el mismo equipo</th><th>Migración a equipo nuevo</th></tr></thead>
+              <tbody>
+                <tr><td>Tiempo de interrupción</td><td>Una ventana larga, sin vuelta atrás fácil.</td><td>Una ventana corta al final; el trabajo pesado se hace antes.</td></tr>
+                <tr><td>Riesgo</td><td>Alto si algo falla a mitad del proceso.</td><td>Bajo: el original sigue disponible.</td></tr>
+                <tr><td>Limpieza</td><td>Arrastra configuración y software viejo.</td><td>Queda un sistema limpio, sin residuos.</td></tr>
+                <tr><td>Esfuerzo previo</td><td>Menor.</td><td>Mayor: hay que inventariar y trasladar.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>El método</h3>
+          <ol>
+            <li><strong>Inventario y dependencias.</strong> Qué corre en el servidor, quién lo usa, qué otros equipos dependen de él y en qué orden arranca.</li>
+            <li><strong>Matriz de riesgos.</strong> Qué puede salir mal, cuánto afectaría y qué se hace en cada caso. Los riesgos altos se resuelven antes de la ventana, no durante.</li>
+            <li><strong>Plan de reversa.</strong> Cómo se vuelve al estado anterior, en cuánto tiempo y quién decide hacerlo. Si el plan de reversa no existe, no hay plan.</li>
+            <li><strong>Ensayo.</strong> Probar el procedimiento completo en un entorno de prueba con una copia de los datos. El ensayo revela lo que el papel no.</li>
+            <li><strong>Ventana de mantenimiento.</strong> Comunicada con fecha, hora, duración estimada y qué servicios se interrumpen.</li>
+            <li><strong>Ejecución y verificación.</strong> Comprobar cada servicio con una prueba real: iniciar sesión, abrir un archivo, imprimir, entrar al sistema de negocio.</li>
+            <li><strong>Cierre documentado.</strong> Qué se hizo, qué cambió, qué quedó pendiente y cómo se revierte si aparece un problema en los días siguientes.</li>
+          </ol>
+          <h3>Casos que tienen su propio procedimiento</h3>
+          <ul>
+            <li><strong>Traslado de archivos.</strong> Copiar preservando permisos y fechas, verificar el conteo y el tamaño, y repetir la copia final justo antes de cambiar la ruta para no perder lo editado durante el proceso.</li>
+            <li><strong>Controladores de dominio.</strong> Agregar el nuevo, comprobar replicación, transferir los roles de operaciones maestras, retirar el antiguo con su limpieza de metadatos. Nunca apagar el viejo y suponer que todo quedó bien.</li>
+            <li><strong>Bases de datos.</strong> Respaldo verificado, restauración en el destino, comparación de registros, y el cambio de conexión en las aplicaciones como último paso.</li>
+            <li><strong>Renombrado de dominio.</strong> Tiene consecuencias en equipos, perfiles y aplicaciones. Se evalúa antes, se ensaya y se comunica; no es un cambio de configuración menor.</li>
+            <li><strong>Correo y servicios en la nube.</strong> Cambios de registros de nombres con anticipación, periodo de convivencia y verificación de que el correo sigue llegando antes de retirar el servidor anterior.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>La copia final de archivos con una herramienta de espejo puede borrar en el destino lo que no está en el origen. Si durante el traslado alguien guardó algo en el servidor nuevo, esa herramienta lo elimina. Se revisa qué hay en el destino antes de espejar.</p>
+          </div>
+        </section>
+
+        <section id="fallas">
+          <h2><span class="n">14</span>Fallas típicas y cómo se diagnostican</h2>
+          <p>Diagnosticar no es probar cosas hasta que funcione. Es formular una hipótesis, buscar la evidencia que la confirma o la descarta y avanzar en orden, de lo más simple y frecuente a lo más costoso. Estos son los casos que aparecen una y otra vez, con el razonamiento que lleva a la causa.</p>
+
+          <h3>Los usuarios no pueden iniciar sesión</h3>
+          <p><strong>Por qué ocurre.</strong> Casi siempre es resolución de nombres, hora o disponibilidad del controlador, no la contraseña. Si el equipo no encuentra el controlador de dominio, no hay autenticación posible.</p>
+          <p><strong>Cómo se confirma.</strong> Comprobar que el equipo resuelve el nombre del dominio y que apunta al DNS correcto; verificar que la hora del equipo y la del servidor no difieran más de cinco minutos; revisar si el controlador responde y si el servicio de autenticación está activo.</p>
+          <p><strong>Qué se hace.</strong> Corregir el DNS del cliente, sincronizar la hora contra una fuente confiable y, si el controlador está caído, levantar el segundo mientras se repara el primero. La contraseña se resetea al final, no al principio.</p>
+
+          <h3>Una política de grupo no se aplica</h3>
+          <p><strong>Por qué ocurre.</strong> La política está aplicada en la unidad equivocada, hay un filtro de seguridad que excluye al usuario, una política superior la bloquea, o el equipo no ha actualizado su configuración.</p>
+          <p><strong>Cómo se confirma.</strong> Verificar el vínculo y el orden de las políticas en la unidad; revisar la pertenencia a grupos del usuario; ejecutar la comprobación de resultado en el equipo afectado y leer qué política se aplicó y cuál se ignoró.</p>
+          <p><strong>Qué se hace.</strong> Corregir el vínculo o el filtro, forzar la actualización de políticas y, si el equipo quedó con una configuración vieja, revisar si el objeto del equipo está en la unidad correcta.</p>
+
+          <h3>La replicación entre controladores está detenida</h3>
+          <p><strong>Por qué ocurre.</strong> Un controlador estuvo apagado más tiempo del permitido, hubo un corte de red prolongado, un firewall cerró los puertos de replicación o el registro DNS de un controlador cambió sin actualizarse.</p>
+          <p><strong>Cómo se confirma.</strong> Revisar el estado de los servicios del directorio, el resultado de la replicación y los eventos de error en ambos controladores. Comparar qué usuarios existen en cada uno: la diferencia delata el alcance.</p>
+          <p><strong>Qué se hace.</strong> Restablecer la comunicación, forzar la replicación y, si el desfase superó el periodo de retención, retirar el controlador con su limpieza y volver a promoverlo. Dejar dos controladores que no replican es peor que tener uno.</p>
+
+          <h3>Direcciones IP duplicadas o equipos sin dirección</h3>
+          <p><strong>Por qué ocurre.</strong> Un equipo con dirección fija dentro del rango automático, un segundo servidor de direcciones no autorizado, un ámbito mal dimensionado o una reserva que choca con una fija.</p>
+          <p><strong>Cómo se confirma.</strong> Revisar los registros del servidor de direcciones, comparar el rango entregado con el rango de las direcciones fijas y buscar equipos que respondan con la misma dirección.</p>
+          <p><strong>Qué se hace.</strong> Reservar en el servidor de direcciones las direcciones fijas que ya están en uso, ampliar el ámbito si se agotó y retirar de la red cualquier servidor de direcciones no previsto.</p>
+
+          <h3>El disco del sistema se llenó</h3>
+          <p><strong>Por qué ocurre.</strong> Registros que crecieron sin retención, volcados de memoria, archivos temporales de actualizaciones, copias locales de respaldos o bases de datos en el volumen del sistema.</p>
+          <p><strong>Cómo se confirma.</strong> Identificar qué carpeta creció y desde cuándo. La fecha de modificación dice más que el tamaño.</p>
+          <p><strong>Qué se hace.</strong> Liberar espacio con criterio, definir retención para los registros, mover los datos al volumen que les corresponde y dejar una alerta que avise al 80 por ciento, no al 100.</p>
+
+          <h3>El servidor está lento y no se sabe por qué</h3>
+          <p><strong>Por qué ocurre.</strong> Disco saturado por respaldos o antivirus en horario productivo, memoria insuficiente que obliga a paginar, un proceso descontrolado o una aplicación que hace consultas sin índices.</p>
+          <p><strong>Cómo se confirma.</strong> Medir antes de opinar: uso de disco, memoria, procesador y las esperas del sistema. Comparar con la línea base del servidor para saber qué cambió.</p>
+          <p><strong>Qué se hace.</strong> Reprogramar las tareas pesadas fuera del horario, ajustar exclusiones del antivirus, ampliar el recurso que está en el límite y revisar la aplicación con su proveedor cuando el cuello está en ella.</p>
+
+          <h3>El respaldo falla y nadie se enteró</h3>
+          <p><strong>Por qué ocurre.</strong> La tarea dejó de tener permisos sobre el destino, el destino se llenó, el servicio se detuvo tras un reinicio o la ventana de respaldo se cruza con otro proceso.</p>
+          <p><strong>Cómo se confirma.</strong> Leer el informe de la última ejecución y la fecha del último respaldo correcto, no la programación. Revisar el espacio del destino y el estado del servicio.</p>
+          <p><strong>Qué se hace.</strong> Corregir la causa, ejecutar un respaldo completo inmediato y establecer una revisión diaria con alerta cuando la tarea termina con error.</p>
+
+          <h3>Un servicio no arranca después de reiniciar</h3>
+          <p><strong>Por qué ocurre.</strong> Depende de otro servicio que arranca más tarde, la cuenta con la que se ejecuta tiene la contraseña vencida o carece de permisos, o el servicio quedó en inicio manual tras una actualización.</p>
+          <p><strong>Cómo se confirma.</strong> Leer el registro del sistema en el momento del arranque y el registro propio de la aplicación. Ahí está el motivo con nombre y apellido.</p>
+          <p><strong>Qué se hace.</strong> Ajustar dependencias y tipo de inicio, renovar la contraseña de la cuenta de servicio en todos los lugares donde está registrada y dejar una comprobación posterior al reinicio.</p>
+
+          <div class="note ej">
+            <b>El método, en una frase</b>
+            <p>Ante cualquier falla: qué cambió, qué dejó de funcionar exactamente, desde cuándo y para quién. Esas cuatro preguntas descartan la mitad de las hipótesis antes de tocar un servidor.</p>
+          </div>
+        </section>
+
+        <section id="entrega">
+          <h2><span class="n">15</span>Qué se entrega al cliente en cada caso</h2>
+          <p>El trabajo termina cuando otra persona puede operar lo que se dejó, sin depender de quien lo hizo. Eso es lo que separa una intervención de una visita: lo que queda documentado.</p>
+          <ul class="checks">
+            <li><strong>Inventario del entorno.</strong> Servidores, roles, direcciones, versiones, licencias y responsables.</li>
+            <li><strong>Configuración final registrada.</strong> Qué quedó instalado y con qué parámetros, para poder reconstruirlo.</li>
+            <li><strong>Topología y direccionamiento.</strong> Cómo está armada la red y qué rangos se usan.</li>
+            <li><strong>Accesos documentados y entregados de forma segura.</strong> Cuentas administrativas con su titular, no una contraseña compartida en un chat.</li>
+            <li><strong>Procedimientos de operación.</strong> Cómo se crea un usuario, cómo se restaura un archivo, cómo se agrega un equipo, cómo se revisa el respaldo.</li>
+            <li><strong>Respaldo verificado.</strong> Con la prueba de restauración hecha y el tiempo que tomó.</li>
+            <li><strong>Informe de riesgos pendientes.</strong> Lo que quedó fuera de alcance y qué implica no atenderlo.</li>
+            <li><strong>Plan de mantenimiento.</strong> Qué se revisa, con qué frecuencia y quién lo hace.</li>
+          </ul>
+          <p>La documentación se entrega en formato que el cliente pueda guardar y versionar: una carpeta con documentos y un índice, no una explicación verbal. Un cambio que no está escrito no existe para quien venga después.</p>
+          <div class="note check">
+            <b>El criterio de cierre</b>
+            <p>Si el responsable interno puede crear un usuario, restaurar un archivo y explicar qué se respalda y cada cuánto, la entrega está completa. Si necesita llamar para preguntarlo, todavía no.</p>
+          </div>
+        </section>
+
+        <nav class="docnav" aria-label="Documentos del sitio">
+          <span></span>
+          <a href="virtualizacion.html" style="text-align:right"><span class="lbl">Siguiente</span>Virtualización</a>
+        </nav>
+      </article>
+    </div>
+  </div>
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <p class="ftr-note">Material elaborado por Ricardo Sánchez Daniel. La información es de su autoría y queda reservada; para utilizarla, reproducirla o modificarla hay que pedir autorización a <a href="mailto:quemadera@gmail.com">quemadera@gmail.com</a>.</p>
+    <p class="ftr-meta">© 2026 Ricardo Sánchez Daniel · <a href="index.html#indice">Índice</a> · <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a></p>
+  </div>
+</footer>
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  if (!sections.length) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var mark = window.scrollY + 120;
+    var current = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= mark) { current = sections[i]; }
+    }
+    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) {
+      current = sections[sections.length - 1];
+    }
+    links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + current.id); });
+  }
+  function onScroll(){ if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+<script src="theme.js" defer></script>
+</body>
+</html>

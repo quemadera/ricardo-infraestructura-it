@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<script>
+  /* Fija el tema antes de pintar para que no haya parpadeo al cargar. */
+  (function () {
+    try {
+      var elegido = localStorage.getItem('tema');
+      var sistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var oscuro = elegido ? elegido === 'oscuro' : !!sistema;
+      document.documentElement.setAttribute('data-theme', oscuro ? 'dark' : 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && oscuro) meta.setAttribute('content', '#121c22');
+    } catch (e) {}
+  })();
+</script>
+<title>Soporte a usuarios: diagnóstico, puesta a punto y despliegue por red — Ricardo Sánchez Daniel</title>
+<meta name="description" content="El ciclo de una incidencia, diagnóstico en el puesto de trabajo, acceso remoto, instalación de Windows, despliegue de imágenes por red con alternativas libres a WDS, impresión, seguridad del puesto y documentación.">
+<link rel="canonical" href="https://ricardo-infraestructura-it.pages.dev/soporte.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Soporte a usuarios: diagnóstico, puesta a punto y despliegue por red — Ricardo Sánchez Daniel">
+<meta property="og:description" content="El ciclo de una incidencia, diagnóstico en el puesto de trabajo, acceso remoto, instalación de Windows, despliegue de imágenes por red con alternativas libres a WDS, impresión, seguridad del puesto y documentación.">
+<meta property="og:locale" content="es_EC">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html"><b>Ricardo Sánchez Daniel</b><span>Infraestructura IT</span></a>
+    <nav class="hdr-nav" aria-label="Principal">
+      <a href="index.html#indice">Índice</a>
+      <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4 8.7 8.7 0 1 0 20.6 14.7Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Ruta"><a href="index.html#indice">Índice</a><span>/</span><span>Soporte a usuarios</span></nav>
+      <p class="eyebrow">Puesto de trabajo y usuarios</p>
+      <h1>Soporte a usuarios</h1>
+      <p>El soporte es la parte de la infraestructura que la gente ve. Un servidor bien administrado no se nota; un soporte mal llevado se recuerda todos los días. Por eso importa el método: cómo se recibe un problema, cómo se diagnostica, qué se registra y cómo se cierra.</p>
+      <p>Este documento cubre el trabajo en el puesto de usuario: la incidencia, el diagnóstico, la instalación y la puesta a punto. Incluye el despliegue de imágenes por red —lo que hacía Windows Deployment Services— con alternativas libres, con nombres concretos y el criterio para decidir.</p>
+      <div class="meta">
+        <span class="pill">Incidencias</span><span class="pill">Diagnóstico</span><span class="pill">Acceso remoto</span><span class="pill">Windows</span><span class="pill">Despliegue por red</span><span class="pill">Documentación</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc">
+    <div class="wrap doc-grid">
+      <nav class="toc" aria-label="Contenido del documento" id="toc">
+        <h2>Contenido</h2>
+        <ol>
+          <li><a href="#que-significa">Qué significa dar soporte</a></li>
+          <li><a href="#ciclo">El ciclo de una incidencia</a></li>
+          <li><a href="#casos">El ciclo con casos concretos</a></li>
+          <li><a href="#diagnostico">Diagnóstico en el puesto de trabajo</a></li>
+          <li><a href="#remoto">Acceso remoto y herramientas</a></li>
+          <li><a href="#windows">Instalación y puesta a punto</a></li>
+          <li><a href="#despliegue">Despliegue de imágenes por red</a></li>
+          <li><a href="#correo">Correo y colaboración</a></li>
+          <li><a href="#impresion">Impresión y periféricos</a></li>
+          <li><a href="#seguridad-puesto">Seguridad del puesto</a></li>
+          <li><a href="#documentacion">Documentación y base de conocimiento</a></li>
+          <li><a href="#fallas">Fallas en el puesto y su solución</a></li>
+          <li><a href="#entrega">Qué se entrega al cliente</a></li>
+          <li><a href="#preguntas">Preguntas frecuentes</a></li>
+        </ol>
+      </nav>
+
+      <article class="prose">
+        <details class="toc-mobile">
+          <summary>Contenido del documento</summary>
+          <ol>
+            <li><a href="#que-significa">Qué significa dar soporte</a></li>
+            <li><a href="#ciclo">El ciclo de una incidencia</a></li>
+            <li><a href="#casos">El ciclo con casos concretos</a></li>
+            <li><a href="#diagnostico">Diagnóstico en el puesto de trabajo</a></li>
+            <li><a href="#remoto">Acceso remoto y herramientas</a></li>
+            <li><a href="#windows">Instalación y puesta a punto</a></li>
+            <li><a href="#despliegue">Despliegue de imágenes por red</a></li>
+            <li><a href="#correo">Correo y colaboración</a></li>
+            <li><a href="#impresion">Impresión y periféricos</a></li>
+            <li><a href="#seguridad-puesto">Seguridad del puesto</a></li>
+            <li><a href="#documentacion">Documentación y base de conocimiento</a></li>
+            <li><a href="#fallas">Fallas en el puesto y su solución</a></li>
+            <li><a href="#entrega">Qué se entrega al cliente</a></li>
+            <li><a href="#preguntas">Preguntas frecuentes</a></li>
+          </ol>
+        </details>
+
+        <section id="que-significa">
+          <h2><span class="n">01</span>Qué significa dar soporte</h2>
+
+          <p>Dar soporte no es apagar incendios: es resolver problemas y evitar que vuelvan. La diferencia entre las dos cosas está en el registro y en la causa. Un técnico que resuelve diez veces el mismo problema en un mes está haciendo trabajo, pero no está resolviendo nada.</p>
+          <h3>Tres niveles, para ordenar</h3>
+          <ul>
+            <li><strong>Primer nivel.</strong> Atención directa: contraseñas, impresoras, correo, dudas de uso. Se resuelve con procedimientos conocidos y se registra.</li>
+            <li><strong>Segundo nivel.</strong> Diagnóstico técnico del equipo, del sistema o de la red. Requiere acceso administrativo y herramientas.</li>
+            <li><strong>Tercer nivel.</strong> Proveedores: el fabricante del equipo, el del sistema de línea de negocio, el del enlace de internet.</li>
+          </ul>
+          <p>En una organización pequeña los tres niveles los hace la misma persona, y eso está bien. Lo que no puede faltar es la separación de responsabilidades cuando hay que escalar a un proveedor: quién llama, qué evidencia entrega y qué plazo se acordó.</p>
+          <h3>Expectativas claras</h3>
+          <p>El soporte funciona cuando la gente sabe qué esperar: por dónde se pide, en qué horario, qué se considera urgente y qué no. Sin eso, todo se pide por mensaje directo a cualquier hora y la prioridad la define quien más insiste.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Definir por escrito tres niveles de prioridad con su tiempo de respuesta. Es el documento más corto y el que más mejora la relación con los usuarios.</p>
+          </div>
+        
+        </section>
+
+        <section id="ciclo">
+          <h2><span class="n">02</span>El ciclo de una incidencia</h2>
+
+          <p>Toda incidencia sigue el mismo recorrido. Cuando se salta un paso, el problema vuelve o se queda sin evidencia para diagnosticarlo.</p>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Paso</th><th>Qué se hace</th><th>Qué se registra</th></tr></thead>
+              <tbody>
+                <tr><td>Reporte</td><td>El usuario describe qué pasó, cuándo y qué estaba haciendo.</td><td>Fecha, usuario, equipo, descripción con sus palabras.</td></tr>
+                <tr><td>Clasificación</td><td>Se define prioridad e impacto: a quién afecta y qué se detiene.</td><td>Prioridad asignada y motivo.</td></tr>
+                <tr><td>Diagnóstico</td><td>Se reproduce el problema y se aísla la causa por descarte.</td><td>Qué se probó y qué resultado dio.</td></tr>
+                <tr><td>Solución</td><td>Se corrige, o se aplica una solución temporal con fecha de revisión.</td><td>Qué se cambió exactamente.</td></tr>
+                <tr><td>Cierre</td><td>Se confirma con el usuario que quedó resuelto.</td><td>Confirmación y tiempo total.</td></tr>
+                <tr><td>Causa</td><td>Se decide si hace falta corregir algo de fondo para que no vuelva.</td><td>Acción preventiva o motivo para no hacerla.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>La solución temporal se declara</h3>
+          <p>Media solución sin aviso se convierte en la solución definitiva. Si se reinició un servicio para que la gente siga trabajando, eso se anota como temporal con una fecha para revisar la causa. Sin esa disciplina, el mismo parche se aplica durante años.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>El registro no es burocracia: es la única forma de ver patrones. Sin él, cinco usuarios con el mismo síntoma se atienden como cinco problemas distintos y la causa común nunca aparece.</p>
+          </div>
+        
+        </section>
+
+        <section id="casos">
+          <h2><span class="n">03</span>El ciclo de la incidencia, con casos concretos</h2>
+
+          <p>El ciclo de una incidencia se entiende mejor con casos que con definiciones. Los que siguen son los que más se repiten en una oficina, contados desde lo que dice el usuario hasta lo que queda documentado. En todos, el orden es el mismo: escuchar el síntoma tal como se cuenta, acotar el alcance, comprobar antes de actuar, resolver, confirmar con el usuario y dejar registro.</p>
+
+          <h3>Caso 1: «No me entra la contraseña»</h3>
+          <dl>
+            <dt>Lo que reporta</dt>
+            <dd>El usuario no puede entrar a su sesión. Dice que la contraseña es la correcta porque «la escribió igual que siempre».</dd>
+            <dt>Qué se pregunta</dt>
+            <dd>Si funciona en otro servicio con la misma credencial, si cambió la contraseña hace poco, si alguien más usa ese equipo, y si el mensaje es de contraseña incorrecta o de cuenta bloqueada.</dd>
+            <dt>Qué se revisa</dt>
+            <dd>El estado de la cuenta: bloqueada, vencida, deshabilitada o con la contraseña caducada. Si el equipo tiene conexión con el servidor de identidad. Si el teclado está en el idioma correcto y si las mayúsculas están activadas.</dd>
+            <dt>Qué se hace</dt>
+            <dd>Se distingue la causa antes de actuar: desbloquear no es lo mismo que restablecer. Si la cuenta está bloqueada, se desbloquea y se explica por qué se bloqueó. Si la contraseña venció, se cambia con el usuario delante. No se restablece por comodidad: cada restablecimiento innecesario enseña al usuario a pedir uno cada vez que falla.</dd>
+            <dt>Cómo se cierra</dt>
+            <dd>El usuario entra a su sesión y confirma que ve sus archivos. Se documenta la causa y se revisa si otros usuarios del área tienen el mismo bloqueo, porque suele indicar un servicio con credenciales viejas intentando autenticarse.</dd>
+          </dl>
+
+          <h3>Caso 2: «No imprime nadie en contabilidad»</h3>
+          <dl>
+            <dt>Lo que reporta</dt>
+            <dd>Varios usuarios del área dicen que los documentos se envían y no salen. En otras áreas imprimen sin problema.</dd>
+            <dt>Qué se pregunta</dt>
+            <dd>Desde cuándo, si todos usan la misma impresora, si alguno imprimió bien en el día y qué se hizo justo antes.</dd>
+            <dt>Qué se revisa</dt>
+            <dd>Primero el alcance: si es una impresora compartida por el área, el problema es de esa impresora o de su servidor, no de los equipos. Se mira el estado de la impresora en su panel, la cola del servidor de impresión, y si la impresora responde en la red.</dd>
+            <dt>Qué se hace</dt>
+            <dd>Si hay un trabajo corrupto atascado, se detiene el servicio de impresión, se vacía la cola y se vuelve a iniciar. Si la impresora perdió su dirección, se le devuelve la reserva. Si el consumible se agotó, se avisa y se reemplaza.</dd>
+            <dt>Cómo se cierra</dt>
+            <dd>Se imprime una página de prueba desde un equipo del área y el usuario confirma que salió. Se documenta qué trabajo fue el que atascó la cola, porque el mismo archivo vuelve a atascarla si se reenvía.</dd>
+          </dl>
+
+          <h3>Caso 3: «Mi computadora va lentísima»</h3>
+          <dl>
+            <dt>Lo que reporta</dt>
+            <dd>El equipo tarda en abrir programas y en guardar archivos. El usuario no puede precisar desde cuándo.</dd>
+            <dt>Qué se pregunta</dt>
+            <dd>Si pasa siempre o a ciertas horas, si ocurre con un programa concreto, si el equipo se reinició varias veces sin apagarse bien, y cuánto espacio libre le queda.</dd>
+            <dt>Qué se revisa</dt>
+            <dd>Se mide antes de opinar: uso de disco, memoria disponible, espacio libre, programas que arrancan con el sistema y procesos que más consumen. Se comprueba si el equipo está aplicando actualizaciones o si un antivirus está analizando en ese momento.</dd>
+            <dt>Qué se hace</dt>
+            <dd>Según lo medido: liberar espacio, quitar del arranque lo que no se usa, completar actualizaciones pendientes, o determinar que el disco es el cuello de botella y proponer el cambio a estado sólido. No se «optimiza» con programas milagro: se corrige la causa que muestra la medición.</dd>
+            <dt>Cómo se cierra</dt>
+            <dd>Se comparan los mismos indicadores antes y después, y se le muestran al usuario. Se documenta la causa y, si la solución fue una mejora de hardware, queda como recomendación para el resto de equipos del mismo modelo.</dd>
+          </dl>
+
+          <h3>Caso 4: «No puedo abrir la carpeta compartida»</h3>
+          <dl>
+            <dt>Lo que reporta</dt>
+            <dd>Al entrar a una carpeta de red aparece un mensaje de acceso denegado, o la carpeta no aparece.</dd>
+            <dt>Qué se pregunta</dt>
+            <dd>Si antes podía, si le pasa a alguien más, si el mensaje habla de permisos o de que la ruta no existe, y si cambió de equipo o de área.</dd>
+            <dt>Qué se revisa</dt>
+            <dd>Se separa el problema de red del de permisos: por dirección se llega al servidor, por nombre también, y el mensaje es de autorización. Se revisa la pertenencia del usuario a los grupos de acceso, si el recurso se movió, y si hay una sesión abierta con credenciales anteriores.</dd>
+            <dt>Qué se hace</dt>
+            <dd>Si es permiso, se agrega al grupo que corresponde con la autorización de quien es dueño del recurso, y se cierra la sesión del equipo para que tome los permisos nuevos. Si es una sesión vieja, se desconectan los recursos de red y se vuelven a montar.</dd>
+            <dt>Cómo se cierra</dt>
+            <dd>El usuario abre la carpeta y confirma que puede leer y escribir según su función. Se documenta el acceso otorgado, quién lo autorizó y por qué, porque es el registro que se consulta cuando alguien pregunta por qué una persona ve cierta información.</dd>
+          </dl>
+
+          <h3>Caso 5: «El correo no envía desde ayer»</h3>
+          <dl>
+            <dt>Lo que reporta</dt>
+            <dd>Los mensajes quedan en la bandeja de salida o vuelven con un error. Puede recibir correo pero no enviarlo.</dd>
+            <dt>Qué se pregunta</dt>
+            <dd>Qué dice el mensaje de error exactamente, si le pasa a más gente, si el correo se consulta en el programa del equipo o en el navegador, y si la contraseña cambió hace poco.</dd>
+            <dt>Qué se revisa</dt>
+            <dd>El mensaje de error es el dato: distingue credenciales, límite de envío, servidor equivocado y rechazo del destinatario. Se comprueba si el envío funciona desde el servicio web, lo que separa el problema del equipo del de la cuenta.</dd>
+            <dt>Qué se hace</dt>
+            <dd>Si es credencial, se actualiza en el programa de correo. Si es límite de envío, se espera y se explica. Si es rechazo del destinatario, se revisa la dirección y la política del dominio de destino. Si es configuración, se corrigen los parámetros del servidor de salida.</dd>
+            <dt>Cómo se cierra</dt>
+            <dd>Se envía una prueba a una dirección interna y otra externa, y el usuario confirma. Se documenta el error exacto: los mensajes de rechazo de correo se repiten, y tenerlos registrados ahorra el diagnóstico la próxima vez.</dd>
+          </dl>
+
+          <h3>Caso 6: «Se cerró el programa y perdí el trabajo»</h3>
+          <dl>
+            <dt>Lo que reporta</dt>
+            <dd>La aplicación se cerró sola y el archivo no está donde estaba. Puede haber un mensaje de recuperación o nada.</dd>
+            <dt>Qué se pregunta</dt>
+            <dd>Qué programa, en qué carpeta guardó por última vez, si trabajaba en un archivo de red o local, y si el equipo se apagó o se reinició antes.</dd>
+            <dt>Qué se revisa</dt>
+            <dd>Las carpetas de recuperación automática del programa, los archivos temporales del usuario, la papelera y las versiones anteriores de la carpeta si están activadas. Si el archivo estaba en red, el servidor puede tener copias anteriores.</dd>
+            <dt>Qué se hace</dt>
+            <dd>Se recupera la versión más reciente disponible y se le entrega al usuario indicando qué se recuperó y qué se perdió. Se revisa por qué se cerró: memoria, disco lleno, actualización o un archivo dañado.</dd>
+            <dt>Cómo se cierra</dt>
+            <dd>Se documenta la causa y se corrige para que no se repita. Si el cierre fue por falta de recursos, se revisa el equipo; si fue por un archivo dañado, se revisa cómo se guardó. Este caso deja una lección útil: el guardado automático y las versiones anteriores se configuran antes de necesitarlos.</dd>
+          </dl>
+
+          <h3>Caso 7: «Desde casa no puedo conectarme»</h3>
+          <dl>
+            <dt>Lo que reporta</dt>
+            <dd>El acceso remoto no conecta, o conecta y no llega a los recursos internos.</dd>
+            <dt>Qué se pregunta</dt>
+            <dd>Si le pasa solo a esa persona, si funciona con otra red —por ejemplo datos del teléfono—, qué error aparece y si cambió algo en su equipo o en su contraseña.</dd>
+            <dt>Qué se revisa</dt>
+            <dd>Se separa el problema de internet del usuario del de acceso: si desde otra red funciona, el problema está en su red doméstica o en su proveedor. Se revisa si su cuenta está habilitada para el acceso remoto, si el certificado o el cliente están actualizados y si hay algún bloqueo por intentos fallidos.</dd>
+            <dt>Qué se hace</dt>
+            <dd>Se corrige lo que corresponde: reactivar el acceso, actualizar el cliente, desbloquear la cuenta, o indicar que el problema está en su conexión doméstica con una prueba concreta que lo demuestre.</dd>
+            <dt>Cómo se cierra</dt>
+            <dd>El usuario entra y abre un recurso interno. Se documenta el método de acceso usado, porque el soporte remoto depende de que ese camino esté descrito.</dd>
+          </dl>
+
+          <h3>Caso 8: «Cambié de teléfono y no me llega el correo»</h3>
+          <dl>
+            <dt>Lo que reporta</dt>
+            <dd>El correo del trabajo dejó de llegar al teléfono nuevo, o pide la contraseña una y otra vez.</dd>
+            <dt>Qué se pregunta</dt>
+            <dd>Si el correo sigue llegando al equipo, si el teléfono es el mismo sistema operativo que antes y si la cuenta tiene verificación en dos pasos.</dd>
+            <dt>Qué se revisa</dt>
+            <dd>Si el correo llega al equipo, la cuenta está bien y el problema es solo del teléfono. Se revisa la configuración de la cuenta en el dispositivo, el espacio del buzón, y si la verificación en dos pasos requiere un código nuevo en el equipo nuevo.</dd>
+            <dt>Qué se hace</dt>
+            <dd>Se vuelve a configurar la cuenta en el dispositivo con los parámetros correctos, se genera el código de aplicación si la cuenta lo requiere, y se retira el acceso del teléfono anterior si ya no se usa.</dd>
+            <dt>Cómo se cierra</dt>
+            <dd>El usuario confirma que recibe y envía desde el teléfono. Se documenta el retiro del dispositivo viejo: un teléfono que se dio de baja y sigue con la cuenta activa es un acceso abierto que nadie recuerda.</dd>
+          </dl>
+        </section>
+
+        <section id="diagnostico">
+          <h2><span class="n">04</span>Diagnóstico en el puesto de trabajo</h2>
+
+          <p>El diagnóstico se hace por descarte y en orden. El orden importa porque evita cambiar piezas por intuición y porque permite explicar después por qué se llegó a esa conclusión.</p>
+          <h3>El orden que funciona</h3>
+          <ul>
+            <li><strong>Reproducir.</strong> Ver el problema con los propios ojos, con el usuario presente si es posible. Muchos reportes se resuelven en este paso porque el problema era otro.</li>
+            <li><strong>Delimitar.</strong> ¿Es un equipo o son varios? ¿Es un usuario o son todos? ¿Ocurre siempre o solo a veces? Esas tres respuestas separan un problema de puesto de uno de red o de servidor.</li>
+            <li><strong>Comparar.</strong> El mismo usuario en otro equipo, otro usuario en el mismo equipo. La comparación aísla la variable.</li>
+            <li><strong>Revisar lo básico primero.</strong> Cable, energía, sesión, espacio en disco, hora del sistema, actualizaciones pendientes. La mayoría de las fallas está ahí.</li>
+            <li><strong>Registrar lo probado</strong> para no repetirlo ni perder el hilo entre interrupciones.</li>
+          </ul>
+          <h3>Qué se mira en un equipo que «va lento»</h3>
+          <p>Se revisa en este orden: uso de disco y memoria, programas que arrancan con la sesión, espacio libre, salud del disco, temperatura y actualizaciones. Un equipo con disco mecánico al 100 % de uso no se arregla con más memoria: se arregla cambiando el disco.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Ante un problema que no se reproduce, dejar el equipo en observación con registro activado y una hora de cita. Es mejor que cambiar componentes a ciegas.</p>
+          </div>
+        
+        </section>
+
+        <section id="remoto">
+          <h2><span class="n">05</span>Acceso remoto y herramientas de soporte</h2>
+
+          <p>El acceso remoto multiplica la capacidad de atender, y también el riesgo si se improvisa. La regla es simple: acceso por herramientas controladas, con cuentas nominativas y registro de sesiones.</p>
+          <h3>Opciones</h3>
+          <ul>
+            <li><strong>Escritorio remoto del sistema.</strong> Viene con Windows y funciona bien dentro de la red. Hacia internet debe ir por un túnel, nunca con el puerto publicado directamente.</li>
+            <li><strong>Herramientas de acceso remoto con servidor propio.</strong> MeshCentral y RustDesk, entre otras, permiten montar el servidor de intermediación en la propia infraestructura, sin depender del servicio del fabricante.</li>
+            <li><strong>Consola remota del hipervisor.</strong> Sirve cuando el equipo no arranca o no tiene red: es el acceso que salva el caso.</li>
+            <li><strong>Asistencia con consentimiento.</strong> El usuario ve que alguien está conectado y puede cortar la sesión.</li>
+          </ul>
+          <h3>Controles mínimos</h3>
+          <ul>
+            <li>Cuentas nominativas: cada técnico con la suya, sin cuentas compartidas.</li>
+            <li>Registro de conexiones: quién se conectó, a qué equipo y cuándo.</li>
+            <li>Autorización del usuario o del responsable del área, según el caso.</li>
+            <li>Revocación inmediata cuando alguien deja de dar soporte.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Una herramienta de acceso remoto instalada sin control es una puerta permanente a todos los equipos. Es de las primeras cosas que revisa una auditoría y de las más usadas en un incidente real.</p>
+          </div>
+        
+        </section>
+
+        <section id="windows">
+          <h2><span class="n">06</span>Instalación y puesta a punto de Windows</h2>
+
+          <p>Instalar un sistema es la parte fácil; dejarlo listo para trabajar es lo que determina si el equipo da problemas en los próximos tres años.</p>
+          <h3>Antes de instalar</h3>
+          <ul>
+            <li><strong>Respaldar lo del equipo anterior.</strong> Comprobar que el respaldo se puede abrir, no solo que se copió.</li>
+            <li><strong>Anotar licencias y programas</strong> que el usuario realmente usa, no los que tiene instalados.</li>
+            <li><strong>Definir la partición:</strong> sistema y datos separados cuando sea posible. Facilita reinstalar sin tocar la información.</li>
+            <li><strong>Tener los controladores</strong> del equipo a mano, sobre todo el de red: sin red no se descarga nada.</li>
+          </ul>
+          <h3>Después de instalar</h3>
+          <ul>
+            <li>Actualizaciones del sistema aplicadas antes de entregar el equipo.</li>
+            <li>Cuenta de usuario estándar para el trabajo diario y cuenta de administración separada, usada solo cuando hace falta.</li>
+            <li>Programas de uso real, con licencia en orden; nada instalado «por si acaso».</li>
+            <li>Impresoras, correo, unidades de red y accesos que el usuario necesita.</li>
+            <li>Respaldo del equipo configurado y verificado.</li>
+            <li>Documentación: nombre del equipo, usuario, número de serie, licencias y fecha de entrega.</li>
+          </ul>
+          <h3>Imagen base</h3>
+          <p>Cuando se instalan varios equipos iguales, conviene preparar uno, dejarlo configurado y usarlo como base para los demás. Ahorra horas y, sobre todo, evita que cada equipo quede distinto. La imagen se actualiza cada cierto tiempo para no arrastrar parches viejos.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Entregar el equipo con una prueba hecha: iniciar sesión, abrir el sistema de la empresa, imprimir una hoja y acceder a la carpeta compartida. Son cinco minutos que evitan el llamado de la primera hora.</p>
+          </div>
+        
+        </section>
+
+        <section id="despliegue">
+          <h2><span class="n">07</span>Despliegue de imágenes por red: WDS y alternativas libres</h2>
+
+          <p>Instalar un equipo a mano funciona con tres. Con treinta, el trabajo se vuelve un cuello de botella y cada equipo termina distinto. El despliegue por red resuelve eso: el equipo arranca desde la red, recibe una imagen preparada y queda con el sistema, los programas y la configuración definidos, sin tocar una memoria USB en cada puesto.</p>
+          <h3>Qué hace Windows Deployment Services</h3>
+          <p>WDS es un rol de Windows Server que permite arrancar equipos por red —PXE— y entregarles una imagen de sistema. Incluye servidor de arranque, transporte de imágenes y, cuando se configura, entrega por multidifusión para varios equipos a la vez. Durante años fue la forma estándar de desplegar Windows en una red corporativa.</p>
+          <p>Su estado actual importa para decidir. Microsoft anunció en septiembre de 2026 que el rol WDS queda en desuso a partir de la versión de Windows Server siguiente: sigue funcionando y con soporte en Windows Server 2025 y anteriores, pero no recibe funciones nuevas y la empresa recomienda migrar. Además, desde hace años el arranque de instalación tomado directamente del medio está bloqueado para Windows 11, y el despliegue desatendido quedó deshabilitado por defecto con las actualizaciones de abril de 2026.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Si la organización depende de WDS para instalar Windows 11, conviene revisar el flujo ahora y no cuando haya que reemplazar el servidor. La parte de arranque por red es la que más cambia; los productos que no dependen del rol WDS no están afectados por este anuncio.</p>
+          </div>
+          <h3>Alternativas libres, con nombre</h3>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Herramienta</th><th>Qué hace</th><th>Cuándo conviene</th></tr></thead>
+              <tbody>
+                <tr><td>FOG Project</td><td>Servidor de imágenes libre sobre Linux: arranque por red, captura y despliegue de imágenes, consola web, inventario y tareas programadas. Trabaja con Windows y Linux.</td><td>Es la alternativa más directa a WDS: reemplaza el rol completo con una interfaz web y sin costo de licencia.</td></tr>
+                <tr><td>Clonezilla SE con DRBL</td><td>Clonación por red con multidifusión: un equipo recibe la imagen y la reparte a muchos a la vez.</td><td>Cuando hay que instalar un laboratorio o una sala completa el mismo día.</td></tr>
+                <tr><td>OPSI</td><td>Gestión de clientes libre: instalación de sistema y despliegue de software por paquetes, con consola.</td><td>Cuando además de la imagen hace falta administrar programas en los equipos ya instalados.</td></tr>
+                <tr><td>MDT, con un servidor de arranque propio</td><td>Herramienta gratuita de Microsoft para secuencias de tareas, con imágenes de arranque personalizadas.</td><td>Cuando se quiere seguir en el ecosistema de Microsoft sin depender del rol WDS.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Qué hace falta para montarlo</h3>
+          <ul>
+            <li><strong>Un servidor Linux</strong> para el servicio de imágenes, con espacio suficiente: cada imagen ocupa varios gigabytes.</li>
+            <li><strong>Arranque por red en la red local:</strong> el servicio de direcciones debe indicar dónde está el servidor de arranque, o configurarse un servidor de arranque que conviva con el existente.</li>
+            <li><strong>Una imagen preparada:</strong> sistema instalado, actualizaciones aplicadas, programas base y la preparación previa que el sistema exige antes de capturarlo.</li>
+            <li><strong>Controladores por modelo:</strong> un equipo con hardware distinto necesita sus controladores. Se resuelve con una imagen por familia de equipos o inyectando controladores.</li>
+            <li><strong>Una red de despliegue separada</strong> o una ventana acordada: una instalación por red consume ancho de banda y no debe competir con la operación.</li>
+          </ul>
+          <h3>La propuesta concreta</h3>
+          <p>Para una organización pequeña o mediana con equipos Windows, FOG Project es la opción que mejor reemplaza a WDS: se instala en un servidor Linux de la propia red, arranca los equipos por PXE, captura una imagen del equipo patrón y la despliega en los demás desde una consola web. No tiene costo de licencia, no depende de internet y el flujo es fácil de explicar a quien no lo conoce.</p>
+          <p>Si el objetivo es instalar una sala completa de una vez, Clonezilla SE con multidifusión hace ese trabajo mejor. Y si además se quiere administrar software después de la instalación, OPSI agrega esa capa.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de desplegar, instalar un equipo de prueba con la imagen y usarlo una semana. La imagen que falla se descubre mejor en un equipo que en treinta.</p>
+          </div>
+        
+        </section>
+
+        <section id="correo">
+          <h2><span class="n">08</span>Correo, calendario y colaboración</h2>
+
+          <p>El correo sigue siendo el sistema donde vive la comunicación formal de la organización y, en muchos casos, información que no está en ningún otro lado. Merece el mismo cuidado que los archivos.</p>
+          <h3>Lo que hay que decidir</h3>
+          <ul>
+            <li><strong>Dónde vive el correo.</strong> Servicio en la nube o servidor propio. En la nube se gana disponibilidad y se pierde control; en local se gana control y se asume el mantenimiento, el filtrado y el respaldo.</li>
+            <li><strong>Cómo se accede.</strong> Cliente de escritorio, web o ambos. El cliente de escritorio con protocolo estándar permite cambiar de proveedor sin drama.</li>
+            <li><strong>Qué pasa cuando alguien se va.</strong> Buzón que se deshabilita, se respalda y se conserva el tiempo que la organización defina.</li>
+            <li><strong>Filtrado de correo basura y de adjuntos.</strong> Un buzón sin filtro es una vía de entrada para todo el equipo.</li>
+          </ul>
+          <h3>Calendario y contactos</h3>
+          <p>Cuando el calendario se comparte entre áreas, conviene que viva en el mismo servicio que el correo para evitar dobles agendas. En organizaciones pequeñas, la agenda compartida de una sola área suele bastar.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Si el correo está en la nube, revisar qué retención ofrece y qué pasa con los buzones de quienes dejan la organización. Es un punto donde la copia de seguridad propia sigue siendo necesaria.</p>
+          </div>
+        
+        </section>
+
+        <section id="impresion">
+          <h2><span class="n">09</span>Impresión y periféricos</h2>
+
+          <p>La impresora es el periférico que más incidencias genera y el que menos atención recibe en el diseño. Un poco de orden evita la mayor parte de los llamados.</p>
+          <h3>Orden mínimo</h3>
+          <ul>
+            <li><strong>Colas por área o por equipo</strong>, no una impresora instalada a mano en cada puesto.</li>
+            <li><strong>Controladores por arquitectura</strong>, para que sirvan a todos los equipos.</li>
+            <li><strong>Dirección fija o reserva</strong> para la impresora, y nombre que diga dónde está.</li>
+            <li><strong>Consumibles con responsable</strong>: quién repone tóner y papel, y con qué margen.</li>
+          </ul>
+          <h3>Escanear e imprimir desde el puesto</h3>
+          <p>Escanear a una carpeta de red o a un buzón propio resuelve el 90 % de las necesidades sin software adicional. Conviene definirlo una vez y documentarlo, porque es de las cosas que más se pregunta.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de comprar una impresora nueva, revisar el costo del consumible y su disponibilidad local. Una impresora barata con tóner caro y difícil de conseguir sale más cara que la que cuesta el doble.</p>
+          </div>
+        
+        </section>
+
+        <section id="seguridad-puesto">
+          <h2><span class="n">10</span>Seguridad del puesto de trabajo</h2>
+
+          <p>El puesto de trabajo es el punto donde la seguridad se gana o se pierde todos los días, porque es donde hay una persona decidiendo todo el tiempo.</p>
+          <h3>Lo que se configura</h3>
+          <ul>
+            <li><strong>Cuenta estándar para el trabajo diario</strong> y cuenta de administración separada, usada solo cuando hace falta.</li>
+            <li><strong>Bloqueo automático</strong> de la sesión por inactividad y al cerrar la tapa del portátil.</li>
+            <li><strong>Cifrado del disco</strong> en los portátiles, sin excepción.</li>
+            <li><strong>Actualizaciones y antivirus</strong> gestionados desde la red, como se vio en el documento de respaldos.</li>
+            <li><strong>Control de dispositivos extraíbles</strong> según el área: no todos necesitan conectar memorias USB.</li>
+          </ul>
+          <h3>Lo que se explica</h3>
+          <p>Ninguna configuración reemplaza una conversación corta y repetida: no abrir adjuntos inesperados, no reutilizar contraseñas, avisar de inmediato si algo se comporta raro y no conectar el equipo a redes desconocidas. Diez minutos al año con cada persona valen más que un producto nuevo.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>El usuario que trabaja como administrador local todo el día anula buena parte de las protecciones del equipo. Es la configuración más común y la más fácil de corregir.</p>
+          </div>
+        
+        </section>
+
+        <section id="documentacion">
+          <h2><span class="n">11</span>Documentación y base de conocimiento</h2>
+
+          <p>El soporte se sostiene sobre lo escrito. Lo que solo sabe una persona se pierde el día que esa persona no está, y las mismas preguntas se responden cien veces.</p>
+          <h3>Qué se documenta</h3>
+          <ul>
+            <li><strong>Ficha por equipo:</strong> nombre, usuario, número de serie, fecha de compra, garantía, licencias y qué se le instaló.</li>
+            <li><strong>Procedimientos cortos:</strong> conectar a la impresora, montar una unidad de red, configurar el correo, restaurar un archivo.</li>
+            <li><strong>Preguntas frecuentes de los usuarios</strong>, con la respuesta escrita una sola vez.</li>
+            <li><strong>Historial de incidencias</strong> por equipo, para ver cuáles se repiten y cuáles ya toca reemplazar.</li>
+          </ul>
+          <h3>Dónde vive</h3>
+          <p>En un lugar que el usuario pueda consultar sin pedir permiso: una carpeta compartida con índice, o una herramienta de documentación interna. Lo importante es que esté ordenada por tarea y no por fecha.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Cada vez que una pregunta se responde dos veces, se escribe una página. En seis meses la base de conocimiento responde sola la mitad de los llamados.</p>
+          </div>
+        
+        </section>
+
+                <section id="fallas">
+          <h2><span class="n">12</span>Fallas frecuentes en el puesto de trabajo y su solución</h2>
+
+          <p>Las fallas de esta sección se atienden en el puesto del usuario o por acceso remoto. Cada una trae el síntoma con el que se reconoce, la comprobación que la confirma, la causa probable, la solución y lo que evita que vuelva. El orden de la comprobación importa: cada paso descarta algo, y hacerlos en orden es lo que separa un diagnóstico de una sucesión de intentos.</p>
+
+          <h3>El equipo no enciende</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Sin luces ni ruido al presionar el botón. Puede ser solo ese puesto o varios en la misma área.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar la regleta o el respaldo de energía, el interruptor de la fuente y el cable. Probar el equipo en otra toma. Si varios puestos de la misma área están apagados, el problema es eléctrico y no de los equipos.</dd>
+            <dt>Causa probable</dt>
+            <dd>Regleta apagada o dañada, cable suelto, fuente de alimentación quemada, o un corte en el circuito de esa área.</dd>
+            <dt>Solución</dt>
+            <dd>Restablecer la alimentación, cambiar el cable, sustituir la fuente o derivar el problema eléctrico a quien corresponda. Si es eléctrico, no se resuelve cambiando equipos.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Respaldos de energía en los puestos críticos, regletas de calidad y no encadenadas, y revisión del circuito cuando se suman equipos al área.</dd>
+          </dl>
+
+          <h3>Enciende pero no llega al sistema</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Hay imagen y actividad, pero el arranque no termina, o aparece un mensaje de error de disco o de sistema operativo.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Anotar el mensaje exacto. Revisar si el disco aparece en el firmware. Probar el arranque con un medio de recuperación para separar el problema de disco del de sistema. Preguntar si hubo un apagón o un apagado a la fuerza.</dd>
+            <dt>Causa probable</dt>
+            <dd>Disco con falla o con la tabla de arranque dañada, arranque corrupto por un apagón, o una actualización que no terminó.</dd>
+            <dt>Solución</dt>
+            <dd>Respaldar los datos antes de cualquier reparación, intentar la reparación del arranque y, si el disco falla, reemplazarlo y restaurar desde el respaldo.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Apagados ordenados, respaldo del puesto, y revisión de la salud del disco en el mantenimiento preventivo.</dd>
+          </dl>
+
+          <h3>Va lento y cada vez peor</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo tarda cada vez más en abrir programas y archivos. El usuario se acostumbra y lo reporta tarde.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Medir el uso de disco, la memoria disponible y el espacio libre. Revisar qué arranca con el sistema y qué procesos consumen más. Comparar con un equipo del mismo modelo y uso.</dd>
+            <dt>Causa probable</dt>
+            <dd>Disco mecánico o casi lleno, exceso de programas en el arranque, actualizaciones pendientes, antivirus con análisis en curso o un programa que se quedó colgado.</dd>
+            <dt>Solución</dt>
+            <dd>Liberar espacio, quitar del arranque lo que no se usa, completar actualizaciones y, si el disco es el límite, proponer el cambio a estado sólido con la medición delante.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Imagen base con lo mínimo, aviso de espacio libre, revisión periódica del arranque y equipos con disco de estado sólido desde el inicio.</dd>
+          </dl>
+
+          <h3>No imprime</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El documento se envía y no sale, o queda en cola. Puede ser solo de ese usuario o de todo el grupo que comparte la impresora.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar el alcance: si otros imprimen, el problema es del equipo del usuario. Si nadie imprime, es la impresora o el servidor de impresión. Revisar la cola local y la del servidor, el estado de la impresora en su panel y su dirección en la red.</dd>
+            <dt>Causa probable</dt>
+            <dd>Trabajo atascado en la cola, controlador incorrecto, impresora sin papel o con consumible agotado, dirección cambiada, o impresora apagada.</dd>
+            <dt>Solución</dt>
+            <dd>Vaciar la cola y reiniciar el servicio de impresión, corregir o reinstalar el controlador, reponer consumibles, devolver la reserva de dirección a la impresora.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Direcciones reservadas para las impresoras, controladores homologados desde un solo servidor de impresión y monitoreo del consumible antes de que se agote.</dd>
+          </dl>
+
+          <h3>No entra a la sesión</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Contraseña rechazada, cuenta bloqueada, o el equipo no puede validar la credencial.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Leer el mensaje: contraseña incorrecta, cuenta bloqueada, cuenta deshabilitada, contraseña vencida o «no se puede contactar con el dominio» son cinco causas distintas. Comprobar si el equipo tiene conexión con el servidor de identidad y si el usuario puede entrar a otro servicio.</dd>
+            <dt>Causa probable</dt>
+            <dd>Contraseña vencida o mal escrita, bloqueo por intentos fallidos, cuenta deshabilitada, o el equipo sin comunicación con el servidor de identidad.</dd>
+            <dt>Solución</dt>
+            <dd>Según el mensaje: desbloquear, restablecer con el usuario delante, corregir la conexión con el servidor de identidad o revisar el estado de la cuenta. No se restablece la contraseña sin haber leído el mensaje.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Explicar el aviso de vencimiento antes de que llegue; revisar los servicios que guardan credenciales viejas y bloquean la cuenta; mantener la hora del equipo sincronizada, que afecta la validación.</dd>
+          </dl>
+
+          <h3>El puesto se quedó sin red</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo no abre páginas ni llega a los servidores. Puede indicar cable desconectado o simplemente no responder.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar la configuración del equipo: dirección, puerta de enlace y servidores de nombres. Probar el mismo equipo en otro puerto y otro equipo en el mismo puerto. Si el equipo tiene una dirección que empieza por 169.254, no recibió concesión.</dd>
+            <dt>Causa probable</dt>
+            <dd>Cable o toma en mal estado, puerto del switch deshabilitado, equipo con dirección fija equivocada, o el servicio de asignación sin responder.</dd>
+            <dt>Solución</dt>
+            <dd>Cambiar el cable, habilitar el puerto, devolver el equipo a configuración automática o corregir el servicio de asignación según lo que muestre la comprobación.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Puntos de red etiquetados y documentados, latiguillos de fábrica, y direcciones fijas solo por reserva.</dd>
+          </dl>
+
+          <h3>El correo no envía o no recibe</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Los mensajes se quedan en la bandeja de salida, vuelven con un error, o no llegan a la bandeja de entrada.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Leer el mensaje de error completo. Comprobar si el correo funciona desde el servicio web: si funciona ahí, el problema es del programa o del equipo. Revisar el espacio del buzón y si la contraseña cambió.</dd>
+            <dt>Causa probable</dt>
+            <dd>Credenciales viejas en el programa, buzón lleno, límite de envío alcanzado, configuración del servidor de salida incorrecta, o el mensaje rechazado por el destino.</dd>
+            <dt>Solución</dt>
+            <dd>Actualizar la contraseña en el programa, liberar espacio en el buzón, esperar si es límite de envío, corregir los parámetros del servidor de salida o revisar la dirección del destinatario.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Configuración documentada del cliente de correo, aviso de buzón casi lleno y una política clara de qué hacer con los mensajes rechazados.</dd>
+          </dl>
+
+          <h3>La aplicación no abre o se cierra sola</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El programa no inicia, se cierra sin mensaje, o funciona y se cierra al guardar o al imprimir.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar con otro usuario en el mismo equipo: si funciona, el problema es del perfil. Probar el mismo usuario en otro equipo: si funciona, el problema es del equipo. Revisar el registro de la aplicación y si hubo una actualización reciente.</dd>
+            <dt>Causa probable</dt>
+            <dd>Perfil dañado, instalación incompleta o actualización fallida, archivo de configuración corrupto, o dependencia que falta.</dd>
+            <dt>Solución</dt>
+            <dd>Reparar o reinstalar la aplicación, restablecer la configuración del usuario, revertir la actualización si el problema empezó con ella.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Actualizaciones controladas con un equipo de prueba, instaladores homologados y configuración del usuario respaldada.</dd>
+          </dl>
+
+          <h3>No accede a la carpeta compartida</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Acceso denegado, o la carpeta no aparece en la red.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Comprobar si el equipo llega al servidor por dirección y por nombre. Distinguir el mensaje: «no se encuentra la ruta» es red o nombre; «acceso denegado» es permiso. Preguntar si otra persona del área puede entrar.</dd>
+            <dt>Causa probable</dt>
+            <dd>Falta de pertenencia al grupo de acceso, sesión abierta con credenciales anteriores, recurso movido o renombrado, o falta de comunicación con el servidor.</dd>
+            <dt>Solución</dt>
+            <dd>Agregar al grupo con autorización del dueño del recurso, cerrar y volver a abrir la sesión para tomar permisos nuevos, corregir el acceso al servidor.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Permisos por grupos y no por usuario, revisión de accesos cuando alguien cambia de función, y un procedimiento escrito para solicitar acceso.</dd>
+          </dl>
+
+          <h3>El teclado, el ratón o el monitor no responden</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Un periférico deja de funcionar, funciona a ratos, o el monitor queda sin señal con el equipo encendido.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar el periférico en otro puerto y en otro equipo. Revisar si el sistema lo detecta. En el monitor, comprobar el cable y la entrada seleccionada.</dd>
+            <dt>Causa probable</dt>
+            <dd>Periférico dañado, cable o conector desgastado, puerto sin alimentación suficiente, o ahorro de energía del puerto.</dd>
+            <dt>Solución</dt>
+            <dd>Cambiar el cable, conectar directo al equipo, desactivar el ahorro de energía del puerto, sustituir el periférico si falla en todos los equipos.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Periféricos de calidad, cables sin tensión y concentradores con alimentación propia para varios dispositivos.</dd>
+          </dl>
+
+          <h3>El equipo se reinicia o se apaga solo</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Se reinicia sin aviso, a veces con un mensaje de error y a veces sin él. Puede ocurrir con más frecuencia bajo carga.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar el registro del sistema para ver si el apagado fue ordenado. Comprobar temperaturas y limpieza de ventiladores. Probar con otra fuente y con la memoria por módulo. Ver si coincide con actualizaciones automáticas.</dd>
+            <dt>Causa probable</dt>
+            <dd>Sobrecalentamiento, fuente que no sostiene la carga, memoria defectuosa, o una actualización que se aplica en horario de trabajo.</dd>
+            <dt>Solución</dt>
+            <dd>Limpiar y mejorar la refrigeración, sustituir la fuente o el módulo de memoria, y mover la ventana de actualizaciones fuera del horario de uso.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Mantenimiento preventivo con limpieza, respaldos de energía, y una ventana definida para actualizaciones.</dd>
+          </dl>
+
+          <h3>Desde casa no conecta al trabajo</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El acceso remoto no establece conexión, o conecta y no alcanza los recursos internos.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar desde otra red, por ejemplo con los datos del teléfono: si ahí funciona, el problema está en la red doméstica. Revisar si la cuenta está habilitada para el acceso remoto, si el cliente está actualizado y si hay bloqueo por intentos fallidos.</dd>
+            <dt>Causa probable</dt>
+            <dd>Cliente desactualizado, cuenta sin habilitación, bloqueo por intentos fallidos, red doméstica con restricciones, o el servicio de acceso caído.</dd>
+            <dt>Solución</dt>
+            <dd>Actualizar el cliente, reactivar el acceso, desbloquear la cuenta o comprobar el estado del servicio de acceso antes de seguir con el equipo del usuario.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Cliente actualizado y documentado, prueba de acceso incluida en el alta del usuario y un procedimiento escrito para cuando falla.</dd>
+          </dl>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Ante un equipo que falla de forma intermitente, registrar hora y síntoma cada vez. El patrón aparece a la tercera o cuarta vez y señala la causa. Y en todos los casos: cambiar una cosa a la vez, para que el arreglo se pueda explicar.</p>
+          </div>
+        </section>
+
+        <section id="entrega">
+          <h2><span class="n">13</span>Qué se entrega al cliente</h2>
+
+          <ul>
+            <li><strong>Procedimiento de soporte:</strong> por dónde se pide, horarios, prioridades y tiempos de respuesta.</li>
+            <li><strong>Inventario de equipos</strong> con usuario, garantía y estado.</li>
+            <li><strong>Imagen base</strong> y procedimiento de instalación de un equipo nuevo.</li>
+            <li><strong>Procedimiento de despliegue:</strong> servidor de imágenes, imagen patrón, controladores por modelo y pasos para instalar un equipo nuevo.</li>
+            <li><strong>Base de conocimiento inicial</strong> con los procedimientos más usados.</li>
+            <li><strong>Registro de incidencias</strong> del periodo, con las causas repetidas y las acciones tomadas.</li>
+          </ul>
+        
+        </section>
+
+        <section id="preguntas">
+          <h2><span class="n">14</span>Preguntas frecuentes</h2>
+
+          <div class="faq">
+            <details>
+              <summary>¿Se puede desplegar Windows 11 sin WDS?</summary>
+              <div class="ans"><p>Sí. Lo que quedó bloqueado es usar la imagen de arranque tomada directamente del medio de instalación. Con un servidor de arranque propio y una imagen de arranque personalizada, o con herramientas como FOG o las secuencias de tareas de Microsoft, el despliegue por red sigue siendo posible.</p></div>
+            </details>
+            <details>
+              <summary>¿FOG sirve si los equipos son de modelos distintos?</summary>
+              <div class="ans"><p>Sí, con controladores. Cada familia de equipos necesita los suyos, y se resuelve con una imagen por familia o inyectando controladores en el despliegue. Mezclar cinco modelos distintos en una sola imagen es lo que produce equipos que arrancan sin red o sin pantalla táctil.</p></div>
+            </details>
+            <details>
+              <summary>¿El servidor de imágenes choca con el servicio de direcciones?</summary>
+              <div class="ans"><p>Puede chocar si dos servicios responden al arranque por red en la misma red. Se resuelve indicando en el servicio de direcciones cuál es el servidor de arranque, o configurando un servidor de arranque que conviva con el existente. Es el punto que más problemas da al montarlo y conviene probarlo con un solo equipo.</p></div>
+            </details>
+            <details>
+              <summary>¿El acceso remoto es seguro?</summary>
+              <div class="ans"><p>Lo es cuando se hace con herramientas controladas, cuentas nominativas, autorización y registro. Deja de serlo cuando se publica el escritorio remoto hacia internet o se instala un programa de acceso sin control. La diferencia está en la configuración, no en la herramienta.</p></div>
+            </details>
+            <details>
+              <summary>¿Cuánto tiempo toma poner a punto un equipo?</summary>
+              <div class="ans"><p>Entre una y tres horas, según los programas y si se usa imagen base. Con imagen preparada y documentación, un equipo nuevo queda listo en menos de una hora.</p></div>
+            </details>
+          </div>
+        
+        </section>
+
+        <nav class="docnav" aria-label="Documentos del sitio">
+          <a href="respaldos.html"><span class="lbl">Anterior</span>Respaldos y continuidad</a>
+          <a href="equipos.html" style="text-align:right"><span class="lbl">Siguiente</span>Equipos y mantenimiento</a>
+        </nav>
+      </article>
+    </div>
+  </div>
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <p class="ftr-note">Material elaborado por Ricardo Sánchez Daniel. La información es de su autoría y queda reservada; para utilizarla, reproducirla o modificarla hay que pedir autorización a <a href="mailto:quemadera@gmail.com">quemadera@gmail.com</a>.</p>
+    <p class="ftr-meta">© 2026 Ricardo Sánchez Daniel · <a href="index.html#indice">Índice</a> · <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a></p>
+  </div>
+</footer>
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  if (!sections.length) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var mark = window.scrollY + 120;
+    var current = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= mark) { current = sections[i]; }
+    }
+    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) {
+      current = sections[sections.length - 1];
+    }
+    links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + current.id); });
+  }
+  function onScroll(){ if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+<script src="theme.js" defer></script>
+</body>
+</html>

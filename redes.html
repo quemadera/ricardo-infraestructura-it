@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f5">
+<script>
+  /* Fija el tema antes de pintar para que no haya parpadeo al cargar. */
+  (function () {
+    try {
+      var elegido = localStorage.getItem('tema');
+      var sistema = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var oscuro = elegido ? elegido === 'oscuro' : !!sistema;
+      document.documentElement.setAttribute('data-theme', oscuro ? 'dark' : 'light');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta && oscuro) meta.setAttribute('content', '#121c22');
+    } catch (e) {}
+  })();
+</script>
+<title>Redes y conectividad: diseño, VLAN, DNS y firewall — Ricardo Sánchez Daniel</title>
+<meta name="description" content="Cableado estructurado, switches y VLAN, direccionamiento IP, DNS y DHCP, WiFi con red de invitados, firewall, monitoreo y diagnóstico de fallas de red.">
+<link rel="canonical" href="https://ricardo-infraestructura-it.pages.dev/redes.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Redes y conectividad: diseño, VLAN, DNS y firewall — Ricardo Sánchez Daniel">
+<meta property="og:description" content="Cableado estructurado, switches y VLAN, direccionamiento IP, DNS y DHCP, WiFi con red de invitados, firewall, monitoreo y diagnóstico de fallas de red.">
+<meta property="og:locale" content="es_EC">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Ir al contenido</a>
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="brand" href="index.html"><b>Ricardo Sánchez Daniel</b><span>Infraestructura IT</span></a>
+    <nav class="hdr-nav" aria-label="Principal">
+      <a href="index.html#indice">Índice</a>
+      <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Cambiar a tema oscuro" title="Cambiar a tema oscuro">
+      <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.6 14.7A8.6 8.6 0 0 1 9.3 3.4 8.7 8.7 0 1 0 20.6 14.7Z"/></svg>
+      <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.7v2.5M12 18.8v2.5M2.7 12h2.5M18.8 12h2.5M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <nav class="crumb" aria-label="Ruta"><a href="index.html#indice">Índice</a><span>/</span><span>Redes y conectividad</span></nav>
+      <p class="eyebrow">Cableado, direcciones y perímetro</p>
+      <h1>Redes y conectividad</h1>
+      <p>La red es lo que convierte equipos aislados en una organización que trabaja. Cuando está bien hecha, nadie la nota. Cuando está mal hecha, todo lo demás parece fallar: la impresora, el sistema, el correo, el servidor.</p>
+      <p>Este documento va del cable al firewall. Empieza por lo físico, sigue con la forma en que se reparten las direcciones y se separan los tráficos, y termina en el perímetro y en el diagnóstico. Cada decisión se explica con su consecuencia, para que el diseño se pueda defender y no solo repetir.</p>
+      <div class="meta">
+        <span class="pill">Cableado estructurado</span><span class="pill">Switches y VLAN</span><span class="pill">TCP/IP</span><span class="pill">DNS · DHCP</span><span class="pill">WiFi</span><span class="pill">Firewall</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc">
+    <div class="wrap doc-grid">
+      <nav class="toc" aria-label="Contenido del documento" id="toc">
+        <h2>Contenido</h2>
+        <ol>
+          <li><a href="#que-es">Qué se busca al diseñar una red</a></li>
+          <li><a href="#cableado">Cableado estructurado</a></li>
+          <li><a href="#switches">Switches y cómo se conectan</a></li>
+          <li><a href="#direccionamiento">Direccionamiento IP</a></li>
+          <li><a href="#vlan">VLAN: separar para ordenar</a></li>
+          <li><a href="#dns-dhcp">DNS y DHCP en la red local</a></li>
+          <li><a href="#dhcp-redundante">Redundancia de DHCP con Windows</a></li>
+          <li><a href="#wifi">WiFi y red de invitados</a></li>
+          <li><a href="#firewall">Firewall y perímetro</a></li>
+          <li><a href="#monitoreo">Monitoreo y documentación</a></li>
+          <li><a href="#fallas-metodo">Resolver fallas: cómo aislar el problema</a></li>
+          <li><a href="#fallas-catalogo">Catálogo de fallas de red</a></li>
+          <li><a href="#entrega">Qué se entrega al cliente</a></li>
+          <li><a href="#preguntas">Preguntas frecuentes</a></li>
+        </ol>
+      </nav>
+
+      <article class="prose">
+        <details class="toc-mobile">
+          <summary>Contenido del documento</summary>
+          <ol>
+            <li><a href="#que-es">Qué se busca al diseñar una red</a></li>
+            <li><a href="#cableado">Cableado estructurado</a></li>
+            <li><a href="#switches">Switches y cómo se conectan</a></li>
+            <li><a href="#direccionamiento">Direccionamiento IP</a></li>
+            <li><a href="#vlan">VLAN: separar para ordenar</a></li>
+            <li><a href="#dns-dhcp">DNS y DHCP en la red local</a></li>
+            <li><a href="#dhcp-redundante">Redundancia de DHCP con Windows</a></li>
+            <li><a href="#wifi">WiFi y red de invitados</a></li>
+            <li><a href="#firewall">Firewall y perímetro</a></li>
+            <li><a href="#monitoreo">Monitoreo y documentación</a></li>
+            <li><a href="#fallas-metodo">Resolver fallas: cómo aislar el problema</a></li>
+            <li><a href="#fallas-catalogo">Catálogo de fallas de red</a></li>
+            <li><a href="#entrega">Qué se entrega al cliente</a></li>
+            <li><a href="#preguntas">Preguntas frecuentes</a></li>
+          </ol>
+        </details>
+
+        <section id="que-es">
+          <h2><span class="n">01</span>Qué es una red y qué se busca al diseñarla</h2>
+
+          <p>Una red es el conjunto de medios, equipos y reglas que permiten que dos dispositivos intercambien datos. En una organización pequeña o mediana eso incluye el cableado, los switches, el router, el punto de acceso inalámbrico, el firewall y los servicios que reparten direcciones y resuelven nombres.</p>
+          <p>Diseñar una red no es conectar equipos hasta que funcionen. Es tomar cuatro decisiones que se sostienen durante años:</p>
+          <ul>
+            <li><strong>Qué se separa de qué.</strong> Los servidores no deberían compartir el mismo segmento que los equipos de invitados, ni la cámara de la bodega el mismo que la caja.</li>
+            <li><strong>Cómo se reparten las direcciones.</strong> Qué rango usa cada red, qué se asigna de forma fija y qué por servicio automático.</li>
+            <li><strong>Qué se permite y qué no.</strong> Qué tráfico puede pasar entre segmentos y qué sale hacia internet.</li>
+            <li><strong>Cómo se documenta y se mide.</strong> Sin mapa y sin registro, cualquier falla se diagnostica por intuición.</li>
+          </ul>
+          <h3>Las tres capas que conviene distinguir</h3>
+          <p>El cableado y los switches forman la base física. Sobre ella se define el direccionamiento y la separación lógica. Y arriba están los servicios que hacen usable la red: DNS para resolver nombres, DHCP para entregar direcciones, firewall para decidir qué pasa.</p>
+          <p>Cuando algo falla, el orden de revisión va de abajo hacia arriba: primero el enlace, después la dirección, después el nombre y por último la regla que lo bloquea. Saltarse ese orden es la razón por la que muchas fallas de red se diagnostican mal.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Una red sin documentación se vuelve imposible de mantener en menos de dos años. El día que hay que agregar una VLAN, cambiar el rango de direcciones o publicar un servicio, nadie sabe qué depende de qué.</p>
+          </div>
+        
+        </section>
+
+        <section id="cableado">
+          <h2><span class="n">02</span>Cableado estructurado y capa física</h2>
+
+          <p>La capa física es la que menos se revisa y la que más fallas silenciosas produce. Un cable mal ponchado no siempre deja de funcionar: a veces funciona a menor velocidad, con pérdida de paquetes, y el síntoma aparece como «la red va lenta».</p>
+          <h3>Qué se instala</h3>
+          <ul>
+            <li><strong>Cable de par trenzado</strong> para los puestos de trabajo, terminado en rosetas y en un panel de parcheo en el gabinete. La categoría del cable y de los conectores debe ser la misma en toda la instalación; mezclar categorías degrada el conjunto.</li>
+            <li><strong>Fibra óptica</strong> cuando la distancia entre edificios o entre pisos supera el alcance del cobre, o cuando hay interferencia eléctrica en el recorrido.</li>
+            <li><strong>Canalización separada</strong> de la instalación eléctrica. El cable de datos junto al cable de energía es una fuente de errores intermitentes que nadie encuentra.</li>
+            <li><strong>Etiquetado en los dos extremos.</strong> Cada roseta con su número, cada cable en el panel con el mismo número. Es lo que permite mover un puesto sin adivinar.</li>
+          </ul>
+          <h3>Distancias y certificación</h3>
+          <p>El par trenzado tiene un límite de longitud por enlace que conviene respetar sin excepciones. Cuando una instalación se hace de prisa, el cable sobrante se deja enrollado y el enlace queda al límite; ahí aparecen los problemas que solo ocurren en un puesto y solo a veces.</p>
+          <p>Una instalación nueva se certifica con equipo de prueba: se mide continuidad, longitud, atenuación y diafonía, y se entrega el informe. Ese informe es la garantía de que el problema, si aparece después, no está en el cable.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de culpar al switch, al servidor o al proveedor de internet, probar el mismo equipo con otro cable y en otra roseta. Es la prueba más barata y la que más veces resuelve el caso.</p>
+          </div>
+          <h3>Alimentación por el mismo cable</h3>
+          <p>Los switches que entregan energía por el cable de red simplifican la instalación de puntos de acceso, cámaras y teléfonos. Hay que calcular el presupuesto de energía del switch: si los dispositivos consumen más de lo que entrega, algunos no arrancan o se reinician de forma intermitente.</p>
+        
+        </section>
+
+        <section id="switches">
+          <h2><span class="n">03</span>Switches y cómo se conectan</h2>
+
+          <p>El switch es el equipo que conecta los dispositivos dentro de una red y decide por qué puerto sale cada trama. Un switch no administrable funciona y es barato; un switch administrable permite separar redes, vigilar el tráfico y detectar problemas. La diferencia se nota el día que hay que diagnosticar algo.</p>
+          <h3>Conceptos que hay que manejar</h3>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver las tres columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Término</th><th>Qué significa</th><th>Para qué se usa</th></tr></thead>
+              <tbody>
+                <tr><td>Puerto de acceso</td><td>Puerto que pertenece a una sola red.</td><td>Conectar un equipo de usuario o una impresora.</td></tr>
+                <tr><td>Puerto de troncal</td><td>Puerto que transporta varias redes etiquetadas.</td><td>Unir switches entre sí o llevarle varias redes a un servidor.</td></tr>
+                <tr><td>VLAN</td><td>Red lógica separada dentro del mismo switch.</td><td>Separar áreas, servicios e invitados sin tender cable nuevo.</td></tr>
+                <tr><td>Enlace agregado</td><td>Varias conexiones entre dos equipos usadas como una.</td><td>Sumar ancho de banda y tolerar la falla de un cable.</td></tr>
+                <tr><td>Protocolo de árbol</td><td>Evita bucles cuando hay más de un camino entre switches.</td><td>Permitir redundancia sin que la red se sature.</td></tr>
+                <tr><td>Espejo de puerto</td><td>Copia el tráfico de un puerto en otro.</td><td>Analizar tráfico cuando hay que diagnosticar un problema.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Errores frecuentes</h3>
+          <ul>
+            <li><strong>Encadenar switches sin criterio.</strong> Cada salto agrega un punto de falla y comparte el mismo enlace. Un switch de distribución por área es más ordenado que cinco switches en cascada.</li>
+            <li><strong>Conectar dos switches con dos cables sin agregación.</strong> Se forma un bucle, el protocolo de árbol bloquea un enlace y la red empieza a comportarse de forma extraña.</li>
+            <li><strong>Dejar todos los puertos en la misma red.</strong> Cualquier equipo ve el tráfico de todos los demás y una infección se propaga sin freno.</li>
+            <li><strong>No guardar la configuración.</strong> Un switch reemplazado sin copia de su configuración obliga a reconstruir las VLAN y los puertos a mano.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Un switch administrable sin contraseña cambiada es una puerta abierta: quien se conecte puede reconfigurar las VLAN o duplicar tráfico. Es de los primeros puntos que revisa una auditoría.</p>
+          </div>
+        
+        </section>
+
+        <section id="direccionamiento">
+          <h2><span class="n">04</span>Direccionamiento IP y subredes</h2>
+
+          <p>Cada dispositivo necesita una dirección para comunicarse. El direccionamiento es la decisión que más consecuencias tiene a largo plazo, porque cambiarlo después obliga a tocar servidores, impresoras, cámaras y reglas de firewall.</p>
+          <h3>Los cuatro datos de toda configuración</h3>
+          <ul>
+            <li><strong>Dirección.</strong> Identifica al equipo dentro de su red.</li>
+            <li><strong>Máscara.</strong> Define qué direcciones son vecinas y cuáles están fuera y deben salir por la puerta de enlace.</li>
+            <li><strong>Puerta de enlace.</strong> El equipo que lleva el tráfico hacia otras redes.</li>
+            <li><strong>Servidor de nombres.</strong> Quien traduce los nombres a direcciones.</li>
+          </ul>
+          <p>Cuando uno de esos cuatro datos está mal, el síntoma cambia: sin dirección no hay red; con máscara equivocada el equipo alcanza a unos y no a otros; sin puerta de enlace no sale a internet pero sí ve lo local; con el servidor de nombres equivocado todo funciona por dirección y nada por nombre.</p>
+          <h3>Fijo o automático</h3>
+          <p>Los equipos de usuario, los teléfonos y los portátiles van por asignación automática. Los servidores, los switches, las impresoras, las cámaras y los puntos de acceso van con dirección fija, o con reserva en el servidor de asignación para que siempre reciban la misma. La reserva es preferible en muchos casos: centraliza el control y evita direcciones fijas olvidadas que después chocan con el rango automático.</p>
+          <h3>Rangos que conviene dejar fuera</h3>
+          <p>Es útil reservar un bloque de direcciones para equipos de red y servidores, otro para dispositivos de usuario y otro para invitados. Cuando hay que buscar un conflicto o publicar un servicio, esa separación ahorra tiempo y errores.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Antes de cambiar un rango de direcciones, listar todo lo que tiene dirección fija. Esa lista es la que determina cuánto trabajo real implica el cambio, y casi siempre es más larga de lo que se recuerda.</p>
+          </div>
+        
+        </section>
+
+        <section id="vlan">
+          <h2><span class="n">05</span>VLAN: separar para ordenar y para aislar</h2>
+
+          <p>Una VLAN es una red lógica dentro de la misma infraestructura física. Permite que dos equipos conectados al mismo switch estén en redes distintas, y que equipos de switches distintos compartan la misma red. Se usa por dos razones: orden y seguridad.</p>
+          <h3>Una separación que funciona</h3>
+          <p class="table-hint">Desplace la tabla horizontalmente para ver la dos columnas.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Segmento</th><th>Qué contiene y por qué se separa</th></tr></thead>
+              <tbody>
+                <tr><td>Servidores</td><td>Sistemas de la organización. Se separa para aplicar reglas propias y para que el tráfico de usuarios no lo afecte.</td></tr>
+                <tr><td>Usuarios</td><td>Equipos de trabajo. Es la red más grande y la que más cambia.</td></tr>
+                <tr><td>Voz</td><td>Teléfonos IP. Se separa para priorizar su tráfico y para que no dependa de la red de datos.</td></tr>
+                <tr><td>Invitados</td><td>Visitantes y dispositivos personales. Solo salida a internet, sin acceso a nada interno.</td></tr>
+                <tr><td>Dispositivos</td><td>Cámaras, impresoras, control de acceso. Suelen tener firmware que no se actualiza y no deben convivir con equipos de usuario.</td></tr>
+                <tr><td>Administración</td><td>Acceso a switches, servidores y equipos de red. Solo desde puestos definidos.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Lo que hay que decidir al crearlas</h3>
+          <ul>
+            <li><strong>Qué tráfico pasa entre segmentos.</strong> Sin reglas explícitas, o no pasa nada y hay que abrir todo después, o pasa todo y la separación no sirve de nada.</li>
+            <li><strong>Quién entrega direcciones en cada red.</strong> Un mismo servidor puede atender varias redes si la red está bien configurada para alcanzarlo.</li>
+            <li><strong>Dónde termina cada red.</strong> El firewall o el router de la organización es quien decide qué se permite entre segmentos.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Separar en VLAN sin reglas de filtrado da una falsa sensación de seguridad: los equipos están en redes distintas pero se ven igual. La VLAN ordena; el firewall es el que aísla.</p>
+          </div>
+        
+        </section>
+
+        <section id="dns-dhcp">
+          <h2><span class="n">06</span>DNS y DHCP: los dos servicios que sostienen la red</h2>
+
+          <p>Cuando la red «no funciona» pero el cable está bien, la causa suele estar en uno de estos dos servicios. Vale la pena entenderlos porque son los que más fallas producen y los más fáciles de diagnosticar cuando se saben leer.</p>
+          <h3>DNS: traducir nombres</h3>
+          <p>El DNS convierte nombres en direcciones. En una organización hay dos usos distintos: resolver nombres internos —el servidor de archivos, la aplicación, la impresora— y resolver nombres de internet. Los dos pueden hacerlo el mismo servidor, pero conviene saber cuál se está usando en cada caso.</p>
+          <ul>
+            <li><strong>Servidor interno.</strong> Mantiene la zona de la organización y reenvía lo que no conoce hacia un resolutor externo.</li>
+            <li><strong>Reenviadores.</strong> Definen a quién se le pregunta lo que el servidor interno no sabe. Si están mal, internet funciona a ratos o no funciona.</li>
+            <li><strong>Registros obsoletos.</strong> Nombres de equipos que ya no existen. Se depuran con revisión periódica; dejarlos produce demoras y errores difíciles de explicar.</li>
+            <li><strong>Clientes apuntando a un DNS externo.</strong> Es un error común: el equipo resuelve internet pero no ve los nombres internos, y el síntoma parece un problema de permisos.</li>
+          </ul>
+          <h3>DHCP: repartir direcciones</h3>
+          <p>El servicio de asignación automática entrega dirección, máscara, puerta de enlace, servidor de nombres y otros parámetros a cada equipo que se conecta. Su configuración se organiza por rangos, uno por cada red.</p>
+          <ul>
+            <li><strong>Rangos bien delimitados.</strong> Cada red con su rango, sin solaparse con direcciones fijas.</li>
+            <li><strong>Reservas.</strong> Direcciones fijas por equipo, administradas desde el servidor.</li>
+            <li><strong>Tiempo de concesión.</strong> Cuánto tiempo conserva un equipo su dirección. Corto en redes con muchos equipos móviles; largo en redes estables.</li>
+            <li><strong>Un solo servidor autorizado por red</strong>, o varios coordinados. Dos servidores sin coordinación reparten direcciones repetidas.</li>
+          </ul>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Ante un equipo que «no tiene red», revisar en este orden: si recibió dirección, cuál es la puerta de enlace y cuál el servidor de nombres. Esos tres datos explican la mayoría de los casos sin tocar nada más.</p>
+          </div>
+        
+        </section>
+
+        <section id="dhcp-redundante">
+          <h2><span class="n">07</span>Redundancia de DHCP con servidores Windows</h2>
+
+          <p>El servicio de asignación automática es un punto único de falla silencioso. Mientras funciona, nadie lo mira; el día que se detiene, los equipos nuevos se quedan sin dirección y los que ya tenían concesión siguen trabajando hasta que les toca renovarla. Una o dos horas después, la red entera empieza a caerse por partes y el síntoma aparece lejos de la causa.</p>
+          <p>Windows Server trae desde la versión 2012 una forma nativa de montarlo en pareja: la conmutación por error de DHCP. Antes de eso se resolvía partiendo el rango entre dos servidores, una técnica que todavía se encuentra en instalaciones viejas y que tiene límites propios. Aquí se explican las dos, con el criterio para elegir y con lo que hay que revisar cuando algo no cuadra.</p>
+
+          <h3>Por qué la falla no se nota de inmediato</h3>
+          <p>Una concesión tiene un tiempo de vida, y el cliente la renueva a la mitad y a las tres cuartas partes de ese plazo. Si el servidor desaparece, el equipo conserva la dirección que ya tiene y sigue navegando; lo que se pierde es la entrega de direcciones nuevas y la renovación. El efecto llega con retraso, y por eso el tiempo de concesión es una decisión de diseño y no un valor que se deja por omisión: en una red con servidores en pareja conviene un plazo largo —del orden de días— para tener margen de reparar sin que la red se apague sola. En una red de invitados, en cambio, el plazo corto libera direcciones rápido y es lo correcto.</p>
+
+          <h3>Tres formas de tener el servicio en pareja</h3>
+          <ul>
+            <li><strong>Conmutación por error de DHCP.</strong> Dos servidores Windows con el rol instalado y una relación configurada entre ellos. Replican ámbitos, opciones, reservas y concesiones, y se reparten o se relevan según el modo. Es la opción recomendada hoy.</li>
+            <li><strong>Reparto de ámbito, con exclusiones recíprocas.</strong> El mismo rango se divide entre los dos servidores: cada uno atiende una parte y excluye la del otro. Técnica anterior a 2012, sin conmutación automática.</li>
+            <li><strong>Clúster de conmutación por error con el rol DHCP.</strong> El servicio corre sobre un clúster con almacenamiento compartido y la base de datos en un volumen común. Sigue siendo válido, pero exige almacenamiento compartido, tiene una conmutación más lenta y Microsoft lo desaconseja frente a la conmutación por error para este rol.</li>
+          </ul>
+
+          <h3>Conmutación por error: los dos modos</h3>
+          <p>La relación se crea en un servidor y el otro queda como socio. Al crearla se elige el modo, y esa elección cambia el comportamiento cuando uno de los dos deja de responder.</p>
+          <ul>
+            <li><strong>Equilibrio de carga.</strong> Los dos servidores atienden a la vez, y la proporción de clientes que va a cada uno se define con un porcentaje. La asignación se hace por una función sobre el identificador del cliente, no por sorteo, de modo que un equipo tiende a volver al mismo servidor. Sirve cuando los dos están en el mismo sitio y se quiere repartir el trabajo.</li>
+            <li><strong>Espera activa.</strong> Un servidor atiende todo y el otro permanece en reserva, con la base replicada. Cuando el activo falla, el de reserva asume el total. Es el modo indicado para una sede con una sola red, o cuando se quiere que el segundo servidor no tenga tráfico en operación normal.</li>
+          </ul>
+          <p>Los dos modos se apoyan en dos parámetros que conviene entender antes de tocarlos:</p>
+          <ul>
+            <li><strong>Tiempo máximo de espera del cliente.</strong> El plazo que un socio puede seguir extendiendo una concesión que el otro no conoce. Por omisión es de una hora. Es el límite de cuánto puede crecer la diferencia entre las dos bases mientras la comunicación está caída.</li>
+            <li><strong>Secreto compartido.</strong> La clave con la que los dos servidores se autentican entre sí. Si no coincide en ambos, la relación queda en error y no replica nada.</li>
+          </ul>
+
+          <h3>Qué se replica y qué hay que igualar a mano</h3>
+          <p>La relación viaja con los ámbitos, sus opciones, las reservas y las concesiones. Lo que está configurado en el servidor y no dentro del ámbito no viaja: opciones de servidor, filtros de dirección y las credenciales con las que se actualiza el DNS. Eso se configura en los dos y se mantiene igual, porque una diferencia ahí produce fallas que parecen de red y son de configuración.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Las opciones de ámbito —puerta de enlace, servidores de nombres, dominio— tienen que ser idénticas en los dos socios. Si un servidor entrega una puerta de enlace distinta, la mitad de los equipos de la oficina sale por un camino y la otra mitad por otro, y el síntoma se reporta como «internet va lento en unas máquinas y en otras no».</p>
+          </div>
+
+          <h3>El detalle que casi nadie configura: el registro en DNS</h3>
+          <p>Con dos servidores entregando direcciones, los dos escriben registros de nombre en el DNS. El problema aparece al borrar una concesión: el servidor que la elimina puede no ser el dueño del registro, y el registro queda huérfano apuntando a una dirección que ya usa otro equipo. La forma de evitarlo es que ambos servidores usen la misma cuenta para las actualizaciones dinámicas y que esa cuenta forme parte del grupo de protección de registros de DNS, de modo que cualquiera de los dos pueda modificar y borrar el registro del otro. En un dominio, además, los dos servidores deben estar autorizados en el directorio; un servidor sin autorizar no arranca el servicio y la relación aparece caída sin explicación visible.</p>
+
+          <h3>Reloj, red y ubicación: lo que la pareja no cubre</h3>
+          <ul>
+            <li><strong>Hora.</strong> Los plazos de concesión y el tiempo máximo de espera se calculan con el reloj. Dos servidores con horas distintas generan diferencias que la consola no explica. En dominio se sincronizan solos; fuera de dominio hay que apuntarlos a la misma fuente.</li>
+            <li><strong>Puerto de comunicación.</strong> La relación entre socios usa un puerto propio, además de los habituales del servicio. Un firewall entre las dos sedes que lo bloquee deja la relación en «comunicación interrumpida» para siempre.</li>
+            <li><strong>Ubicación.</strong> Dos servidores en el mismo hipervisor, en el mismo switch o en la misma toma de corriente no son redundancia: caen juntos. La pareja protege de la falla del servicio o del equipo, no de la falla del sitio.</li>
+          </ul>
+
+          <h3>Estados de la relación y qué hacer con cada uno</h3>
+          <p>La consola muestra el estado de la relación, y leerlo bien evita la mitad de los diagnósticos.</p>
+          <ul>
+            <li><strong>Normal.</strong> Los dos socios se ven y replican. Es el estado esperado.</li>
+            <li><strong>Comunicación interrumpida.</strong> Un socio no responde, pero no se da por perdido. Los clientes siguen siendo atendidos y las concesiones se extienden dentro del tiempo máximo de espera. Si el otro vuelve, la relación se recupera sola.</li>
+            <li><strong>Socio caído.</strong> Es una declaración manual. Sirve para que el socio que queda atienda el total de inmediato, sin esperar los plazos. Se usa cuando se sabe que la reparación va a tardar, y se revierte cuando el otro vuelve.</li>
+            <li><strong>Recuperación.</strong> El socio que vuelve está sincronizando. Durante ese lapso conviene no hacer cambios de configuración.</li>
+          </ul>
+
+          <h3>Reparto de ámbito: cuándo se justifica</h3>
+          <p>La técnica consiste en partir el rango: un servidor atiende, por ejemplo, el ochenta por ciento de las direcciones y el otro el veinte, y cada uno excluye la parte del otro. Tiene tres consecuencias que hay que aceptar por escrito: no hay conmutación automática —si cae el servidor que atiende el ochenta por ciento, ese ochenta por ciento del rango deja de entregarse—, las bases se desincronizan con el tiempo y una reserva creada en un servidor no existe en el otro. Se justifica cuando no se puede usar conmutación por error, por ejemplo con equipos de otra marca o versiones antiguas, y entonces la documentación y la revisión periódica pasan a ser parte del trabajo.</p>
+
+          <h3>Qué revisar cuando la redundancia no funciona</h3>
+          <ul>
+            <li><strong>El estado en los dos lados.</strong> Una relación puede verse normal en un servidor y en error en el otro; hay que mirar ambos antes de concluir.</li>
+            <li><strong>Los ámbitos incluidos.</strong> La relación tiene una lista de ámbitos. Un ámbito nuevo que se crea después no entra solo, y sus clientes quedan sin respaldo sin que nadie lo note.</li>
+            <li><strong>El secreto compartido.</strong> Un carácter distinto entre los dos socios deja la relación sin replicar.</li>
+            <li><strong>La autorización en el directorio.</strong> Los dos servidores tienen que estar autorizados; la lista de servidores autorizados se consulta desde la consola o con la línea de comandos.</li>
+            <li><strong>El puerto entre sedes.</strong> Si los socios están en redes distintas, probar la comunicación entre ellos antes de culpar a la configuración.</li>
+            <li><strong>La replicación a mano.</strong> Después de un cambio de opciones o de reservas conviene forzar la replicación y confirmar que el otro socio lo recibió.</li>
+          </ul>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>La prueba de una pareja de DHCP no es mirar la consola: es apagar el servidor activo en un horario de baja actividad, conectar un equipo nuevo, comprobar que recibe dirección, puerta de enlace y servidor de nombres correctos, y volver a encenderlo. Una redundancia que nunca se probó es una suposición, no una configuración.</p>
+          </div>
+          <div class="note ej">
+            <b>Ejemplo</b>
+            <p>Una oficina con dos servidores Windows en espera activa, un solo ámbito de cien direcciones y concesiones de ocho días. El servidor activo se apaga por una actualización fallida un viernes. Los equipos encendidos siguen trabajando; el lunes por la mañana, tres equipos que se habían apagado el viernes no obtienen dirección. La relación estaba en «socio caído» y el servidor de reserva no había asumido el total porque nadie lo declaró. El dato que resuelve el caso no es técnico: es saber que el estado se cambia a mano cuando se sabe que la reparación va a tardar.</p>
+          </div>
+        </section>
+
+        <section id="wifi">
+          <h2><span class="n">08</span>WiFi y red de invitados</h2>
+
+          <p>El WiFi dejó de ser un complemento: en muchas organizaciones es la red principal. Eso obliga a diseñarlo como se diseña el cableado, con cobertura, separación y control de acceso.</p>
+          <h3>Cobertura antes que potencia</h3>
+          <p>Un punto de acceso con potencia alta cubre más pero atiende peor: los equipos se conectan desde lejos, con señal débil, y consumen el tiempo de aire de todos. Lo correcto es más puntos con potencia moderada y canales que no se pisen entre sí.</p>
+          <ul>
+            <li><strong>Estudio de cobertura.</strong> Medir en los lugares donde la gente trabaja, no solo en el pasillo central.</li>
+            <li><strong>Canales separados.</strong> Los puntos vecinos en canales distintos, sobre todo en la banda de 2,4 GHz, que es la más congestionada.</li>
+            <li><strong>Red cableada para cada punto.</strong> Un punto conectado por repetidor inalámbrico reduce a la mitad el rendimiento de todos.</li>
+          </ul>
+          <h3>Seguridad y separación</h3>
+          <p>La red inalámbrica de la organización y la de invitados no deben ser la misma. La de invitados va en su propia VLAN, con contraseña que se cambia cuando haga falta, sin acceso a los sistemas internos y con salida solo a internet.</p>
+          <p>Para los equipos de la organización, la autenticación por usuario —con credenciales de la red— es preferible a una contraseña compartida: permite retirar el acceso de una persona sin cambiarle la clave a todos.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Una contraseña de WiFi compartida que nunca cambia, en una red con acceso a los servidores, es uno de los huecos más comunes en organizaciones pequeñas. Cualquiera que la haya tenido una vez conserva el acceso.</p>
+          </div>
+        
+        </section>
+
+        <section id="firewall">
+          <h2><span class="n">09</span>Firewall y perímetro</h2>
+
+          <p>El firewall es el equipo que decide qué tráfico pasa entre redes y qué tráfico entra desde internet. Es la pieza que separa la red interna del mundo y la que más se descuida cuando «ya funciona todo».</p>
+          <h3>Qué hace un firewall</h3>
+          <ul>
+            <li><strong>Filtrar por regla.</strong> Permitir o bloquear según origen, destino, puerto y protocolo.</li>
+            <li><strong>Traducir direcciones.</strong> Publicar un servicio interno sin exponer el resto de la red.</li>
+            <li><strong>Terminar túneles de acceso remoto.</strong> Permitir trabajo fuera de la oficina sin abrir puertos internos.</li>
+            <li><strong>Registrar.</strong> Dejar evidencia de qué se intentó y qué se permitió.</li>
+          </ul>
+          <h3>Reglas: de lo específico a lo general</h3>
+          <p>Un firewall se ordena por reglas explícitas y una política final que bloquea lo que no está permitido. Las reglas deben decir qué se permite, no qué se prohíbe: una lista de prohibiciones nunca alcanza a cubrir lo que no se pensó.</p>
+          <ul>
+            <li><strong>Publicar solo lo necesario.</strong> Cada puerto abierto hacia internet es una puerta; conviene llevar la lista y revisarla cada trimestre.</li>
+            <li><strong>Acceso remoto por túnel.</strong> Preferible a publicar el escritorio remoto de un servidor.</li>
+            <li><strong>Reglas comentadas.</strong> Cada regla debe decir para qué existe y quién la pidió; sin eso, nadie se atreve a quitarla.</li>
+            <li><strong>Registro con retención.</strong> Guardar los registros el tiempo suficiente para investigar un incidente.</li>
+          </ul>
+          <h3>Lo que el firewall no resuelve</h3>
+          <p>Un firewall no detiene a un usuario que abre un archivo adjunto, no corrige un servidor sin actualizaciones y no reemplaza la separación de redes. Es una capa, no la seguridad completa. Cuando se le pide todo, se llena de reglas amplias y termina permitiendo más de lo que debería.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Revisar la lista de puertos publicados hacia internet y preguntar por cada uno quién lo usa y desde dónde. Lo que no se pueda responder, se cierra.</p>
+          </div>
+        
+        </section>
+
+        <section id="monitoreo">
+          <h2><span class="n">10</span>Monitoreo y documentación de la red</h2>
+
+          <p>Una red sin mapa y sin medidas se administra por sensaciones. Documentar y monitorear no es un lujo de empresas grandes: es lo que permite responder «¿qué cambió?» cuando algo falla.</p>
+          <h3>Qué se documenta</h3>
+          <ul>
+            <li><strong>Mapa lógico.</strong> Redes, rangos, VLAN, equipos de red y enlaces entre ellos.</li>
+            <li><strong>Inventario de direcciones.</strong> Qué equipo tiene qué dirección, si es fija o reservada, y qué servicio presta.</li>
+            <li><strong>Lista de puertos publicados</strong> hacia internet y su motivo.</li>
+            <li><strong>Configuraciones guardadas</strong> de switches y firewall, con fecha y copia fuera del equipo.</li>
+          </ul>
+          <h3>Qué se mide</h3>
+          <p>Con un equipo de monitoreo sencillo se vigilan cuatro cosas: si los equipos responden, cuánto tráfico pasa por los enlaces, cuántos errores aparecen en los puertos y si el uso de internet está cerca del límite contratado. Con eso se detectan las fallas antes de que las reporte un usuario.</p>
+          <ul>
+            <li><strong>Disponibilidad.</strong> Aviso cuando un equipo de red o un servidor deja de responder.</li>
+            <li><strong>Errores de puerto.</strong> Un puerto con errores crecientes suele ser cable o conector.</li>
+            <li><strong>Consumo.</strong> Qué ocupa el ancho de banda, por equipo y por horario.</li>
+            <li><strong>Histórico.</strong> Tener el dato de ayer permite comparar con hoy.</li>
+          </ul>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Sin línea base no hay diagnóstico. Si nunca se midió el comportamiento normal de la red, el día que algo va lento no hay con qué comparar y todo se vuelve suposición.</p>
+          </div>
+        
+        </section>
+
+                <section id="fallas-metodo">
+          <h2><span class="n">11</span>Resolver fallas de red: cómo aislar el problema</h2>
+
+          <p>La mayor parte del tiempo que se pierde en una falla de red no se pierde arreglando: se pierde buscando. Se toca el switch, después el firewall, después el cable, y al final aparece la causa en un lugar donde nadie había mirado. Este bloque trata del método, no de la lista de averías: cómo reducir el problema hasta que quede un solo componente posible. Las fallas concretas, con su síntoma y su solución, están en la sección siguiente.</p>
+
+          <h3>Las cuatro preguntas que van antes de tocar nada</h3>
+          <p>Antes de abrir una consola, cuatro preguntas ordenan el caso y descartan la mitad de las hipótesis:</p>
+          <ul>
+            <li><strong>¿Qué cambió?</strong> Un cambio de configuración, una actualización, un equipo nuevo, un mueble movido, una obra, un corte de luz. La mayoría de las fallas de red aparecen después de algo, y ese algo casi siempre lo hizo una persona que puede contarlo.</li>
+            <li><strong>¿A quién afecta?</strong> A un equipo, a un puesto, a un sector, a un edificio o a todos. El alcance es el dato más útil de todo el diagnóstico, porque cada tamaño de alcance descarta capas enteras.</li>
+            <li><strong>¿Desde cuándo y con qué frecuencia?</strong> Permanente o intermitente. Lo permanente se diagnostica por inspección; lo intermitente se diagnostica por registro, y para eso hay que empezar a anotar.</li>
+            <li><strong>¿Qué estaba haciendo el usuario cuando pasó?</strong> Abrir un programa concreto, imprimir, entrar a una carpeta compartida, conectarse desde casa. La tarea acota el servicio que falla y separa un problema de red de un problema de aplicación.</li>
+          </ul>
+
+          <h3>Definir el alcance antes de diagnosticar</h3>
+          <p>El alcance decide por dónde se empieza. Si falla un solo equipo, el problema está en ese equipo o en su puerto. Si falla un sector, el sospechoso es el switch de ese sector o su enlace. Si falla todo, el sospechoso es el núcleo, el firewall o el proveedor. Y si falla un solo servicio —el correo, la impresora, la carpeta compartida— con todo lo demás funcionando, la red probablemente está bien y el problema está en el servidor o en el nombre.</p>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Un problema de red que afecta a todos y aparece de golpe, sin cambio previo, casi siempre está fuera del edificio: el proveedor, el enlace o la alimentación. Un problema que afecta a todos y apareció después de un cambio, casi siempre está en el cambio.</p>
+          </div>
+
+          <h3>La prueba que aísla más rápido: cambiar de lado</h3>
+          <p>Con un solo equipo y un solo puerto hay dos variables. Se prueban por separado, en este orden:</p>
+          <ul>
+            <li><strong>El mismo equipo en otro puerto</strong> —o con otro cable— del mismo switch. Si funciona, el problema es el puerto o el cable.</li>
+            <li><strong>Otro equipo en el mismo puerto y con el mismo cable.</strong> Si funciona, el problema es el equipo; si no funciona, es la instalación.</li>
+          </ul>
+          <p>Dos pruebas, dos minutos, y el problema queda reducido a un componente. Todo lo que se haga después es confirmar la causa, no buscarla.</p>
+
+          <h3>Recorrido por capas: qué se mira en cada una</h3>
+          <p>El modelo de capas no es teoría de examen: es el orden en que conviene revisar, y sirve para no saltarse un nivel. Si no hay enlace, no tiene sentido revisar el DNS; si el enlace está bien, no tiene sentido cambiar el cable.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Capa</th><th>Qué se comprueba</th><th>Cómo</th></tr></thead>
+              <tbody>
+                <tr><td>Física</td><td>Cable, conector, puerto, alimentación del equipo de red</td><td>Luces del puerto, cambio de cable y de puerto, certificador si hay</td></tr>
+                <tr><td>Enlace</td><td>VLAN del puerto, dirección física, bucles, saturación del segmento</td><td>Tabla de direcciones del switch, contadores de errores, estado del puerto</td></tr>
+                <tr><td>Red</td><td>Dirección, máscara, puerta de enlace, rutas, conflictos de dirección</td><td>Configuración del equipo, tabla de vecinos, prueba de alcance</td></tr>
+                <tr><td>Transporte</td><td>Puertos abiertos, filtros, traducción de direcciones</td><td>Prueba a un puerto concreto, revisión de reglas del firewall</td></tr>
+                <tr><td>Aplicación</td><td>Nombres, servicio, credenciales, certificados</td><td>Consulta de nombres, prueba del servicio por dirección y por nombre</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Qué prueba cada herramienta</h3>
+          <p>Una prueba vale por lo que demuestra y también por lo que no demuestra. Confundir las dos cosas es la causa más común de un diagnóstico largo.</p>
+          <ul>
+            <li><strong>Prueba de alcance por dirección.</strong> Confirma que hay camino hasta otro equipo. Si falla, no prueba que no haya red: el firewall del destino puede estar descartando esa prueba y el servicio funcionar igual.</li>
+            <li><strong>Prueba de alcance por nombre.</strong> Si por dirección funciona y por nombre no, el problema está en la resolución de nombres, no en la red.</li>
+            <li><strong>Consulta directa al servidor de nombres.</strong> Distingue entre «el nombre no existe» y «el equipo no puede preguntar». Son causas distintas con soluciones distintas.</li>
+            <li><strong>Configuración completa del equipo.</strong> Muestra dirección, máscara, puerta de enlace, servidores de nombres, concesión y servidor que la entregó. Es la primera captura que conviene tomar en cualquier caso.</li>
+            <li><strong>Tabla de vecinos.</strong> Dice si el equipo ve la dirección física de su puerta de enlace. Si no la ve, el problema está en el segmento, no más allá.</li>
+            <li><strong>Seguimiento de ruta.</strong> Muestra dónde se corta el camino. Cortarse en el primer salto apunta a la puerta de enlace; cortarse más allá, al proveedor o a un enlace intermedio.</li>
+            <li><strong>Prueba a un puerto concreto.</strong> Comprueba si un servicio está disponible, cosa que una prueba de alcance no dice. Es la forma de separar «la red llega» de «el servicio escucha».</li>
+            <li><strong>Tabla de direcciones del switch.</strong> Dice en qué puerto está una dirección física. Sirve para encontrar dónde está conectado un equipo y para detectar un cable mal puesto.</li>
+            <li><strong>Contadores del puerto.</strong> Errores, descartes y cambios de velocidad. Un contador que crece es una pista física, no lógica.</li>
+            <li><strong>Captura de tráfico.</strong> Cuando todo lo demás dice que está bien y el problema sigue. Confirma si la petición sale y si la respuesta vuelve.</li>
+          </ul>
+
+          <h3>Registrar mientras se diagnostica</h3>
+          <p>Un diagnóstico que no se anota se repite. La hora exacta, el síntoma tal como lo describió el usuario, lo que se probó y el resultado. En las fallas intermitentes ese registro es la única herramienta que funciona: a la tercera o cuarta repetición aparece el patrón, y el patrón suele señalar una hora, un equipo o una tarea.</p>
+          <div class="note">
+            <b>Advertencia</b>
+            <p>Cambiar tres cosas a la vez resuelve el síntoma y destruye la información. Si después hay que evitar que vuelva, ya no se sabe qué lo causó. Una variable por intento, y el intento anotado.</p>
+          </div>
+
+          <h3>Cuándo dejar de buscar y escalar</h3>
+          <p>Hay un punto en que seguir revisando cuesta más que escalar. Se reconoce por tres señales: el problema está fuera del equipo y del edificio; el proveedor tiene visibilidad que no se tiene desde adentro; o la falla es intermitente y solo aparece bajo carga. Al escalar se entrega lo que ya se descartó, no la sospecha: qué equipos responden, qué direcciones se probaron, a qué hora falló, qué cambió. Con eso el proveedor empieza a trabajar en el lugar correcto.</p>
+        </section>
+
+
+        <section id="fallas-catalogo">
+          <h2><span class="n">12</span>Catálogo de fallas de red: síntoma, causa y solución</h2>
+
+          <p>Esta sección está pensada para abrirla cuando algo no funciona. Cada falla trae el síntoma con el que se reconoce, la comprobación que la confirma, la causa probable, la solución y lo que hay que hacer para que no vuelva. Las comprobaciones se hacen en el orden en que aparecen: cada una descarta un tramo y evita seguir buscando donde no está el problema.</p>
+          <p>Las herramientas se nombran por lo que hacen, no por la marca. En Windows y en GNU/Linux los comandos equivalentes existen en casi todos los casos, y en una red con equipos administrados hay además la consola del switch y la del firewall, que muestran lo que ningún equipo final puede ver.</p>
+
+          <h3>El equipo no tiene enlace: el puerto está apagado</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo indica que el cable está desconectado o no muestra ninguna red disponible por cable. No hay luz en el puerto del equipo ni en el del switch, o hay luz pero sin parpadeo.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar las luces en los dos extremos. Cambiar el cable por uno que se sepa bueno. Probar el mismo cable en otro puerto del switch. En el switch, mirar el estado del puerto: apagado, deshabilitado o sin enlace.</dd>
+            <dt>Causa probable</dt>
+            <dd>Cable dañado o mal ponchado, puerto del switch deshabilitado, toma de red sin conexión en el panel, o el equipo con la tarjeta de red desactivada.</dd>
+            <dt>Solución</dt>
+            <dd>Ponchar de nuevo el conector o cambiar el latiguillo; habilitar el puerto en el switch; reponer la toma en el panel; habilitar la tarjeta en el sistema. Si el puerto del switch no da luz con un cable bueno, el puerto está muerto y se pasa el equipo a otro.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Etiquetar los dos extremos de cada punto y dejar el panel documentado; usar latiguillos de fábrica y no ponchados en el puesto de trabajo; dejar puertos de reserva en cada área para no tener que mover un cable crítico.</dd>
+          </dl>
+
+          <h3>Hay enlace pero el equipo no recibe dirección</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Las luces están bien, pero el equipo queda con una dirección que empieza por 169.254 o sin dirección. No alcanza ni la puerta de enlace.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Ver la configuración completa: si no hay servidor de asignación, si la concesión está vencida o si el equipo tiene una dirección fija que ya no corresponde a esa red. Liberar y renovar la concesión. Probar otro equipo en el mismo puerto: si ese sí obtiene dirección, el problema es el equipo.</dd>
+            <dt>Causa probable</dt>
+            <dd>El servicio de asignación no responde en esa red, el puerto está en una VLAN equivocada, el rango se agotó, o el equipo tiene una dirección fija puesta a mano dentro de una red que usa asignación automática.</dd>
+            <dt>Solución</dt>
+            <dd>Devolver el equipo a configuración automática; corregir la VLAN del puerto; ampliar el rango o acortar el tiempo de concesión si el rango se agota; revisar el estado del servicio de asignación y su relación de respaldo si la tiene.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Un rango por red, sin solaparse con las direcciones fijas; reservas administradas desde el servidor en lugar de direcciones fijas puestas a mano; monitorear el porcentaje de uso del rango y no esperar a que llegue al cien por ciento.</dd>
+          </dl>
+
+          <h3>La dirección está mal, duplicada o fuera de rango</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo funciona a ratos, avisa de un conflicto de dirección, o tiene una dirección que no pertenece a la red donde está conectado. Dos equipos que se turnan la conexión es el caso clásico.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Comparar dirección, máscara y puerta de enlace con las de un equipo que funcione en el mismo puerto. Un aviso del sistema de conflicto de dirección confirma el duplicado. En el switch, buscar la dirección física del equipo y ver si aparece en dos puertos.</dd>
+            <dt>Causa probable</dt>
+            <dd>Una dirección fija puesta a mano dentro del rango automático; un equipo clonado con la misma imagen y la misma dirección; una reserva que apunta a un equipo que ya no existe.</dd>
+            <dt>Solución</dt>
+            <dd>Mover la dirección fija fuera del rango automático o convertirla en reserva; corregir la dirección del clon; depurar las reservas que ya no corresponden.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Reservar un bloque de direcciones para equipos con dirección fija —impresoras, servidores, cámaras, controladores— y no usar nunca ese bloque en el rango automático. Tener el inventario de direcciones fijas en un solo documento.</dd>
+          </dl>
+
+          <h3>Funciona por dirección pero no por nombre</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Al servidor o a la impresora se llega escribiendo la dirección, pero no escribiendo el nombre. La red «funciona» y las aplicaciones internas no abren.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Ver qué servidores de nombres recibió el equipo y si son los internos. Consultar el nombre directamente contra el servidor interno y comparar con la respuesta de un equipo que sí funciona. Comprobar si el nombre existe en la zona.</dd>
+            <dt>Causa probable</dt>
+            <dd>El equipo apunta a un servidor de nombres externo y por eso no ve los nombres internos; el registro no existe o quedó apuntando a una dirección vieja; el servidor interno no responde desde esa red.</dd>
+            <dt>Solución</dt>
+            <dd>Corregir los servidores de nombres que entrega la asignación automática para que apunten a los internos; corregir o recrear el registro; abrir el paso hacia el servidor de nombres desde la red afectada.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Un solo lugar donde se definen los servidores de nombres —las opciones del servicio de asignación— y nadie los pone a mano en los equipos. Registro dinámico habilitado y depuración periódica de registros viejos.</dd>
+          </dl>
+
+          <h3>La asignación automática entrega datos incorrectos</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Los equipos reciben dirección, pero con una puerta de enlace o unos servidores de nombres que no son los de esa red. Puede afectar a un sector o a toda la oficina.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Mirar qué servidor entregó la concesión y con qué opciones. Comparar con un equipo de otra área. Si el servidor que responde no es el esperado, hay un servidor no autorizado en la red.</dd>
+            <dt>Causa probable</dt>
+            <dd>Un ámbito mal configurado o duplicado; un router o un punto de acceso con su propio servicio de asignación activado; un servidor de otro sitio que alcanza esta red por un enlace mal segmentado.</dd>
+            <dt>Solución</dt>
+            <dd>Corregir las opciones del ámbito; desactivar el servicio de asignación en el router o punto de acceso que no debe tenerlo; aislar el enlace que trae el servidor ajeno.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Un solo servidor de asignación por red, o una pareja coordinada; en dominio, autorizar solo los servidores propios, porque los equipos del dominio descartan las ofertas de servidores no autorizados; desactivar el servicio en cualquier equipo de red que se instale por defecto.</dd>
+          </dl>
+
+          <h3>No alcanza otra red o otra VLAN</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Los equipos de la misma área se ven entre sí, pero no llegan a la impresora de otra área, al servidor o a la red de invitados.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Comprobar que el equipo tiene la dirección y la puerta de enlace de su propia red. Probar el alcance hacia la puerta de enlace primero y hacia el destino después. Revisar en el switch si el puerto está en la VLAN correcta y si el enlace entre switches lleva esa VLAN.</dd>
+            <dt>Causa probable</dt>
+            <dd>Puerto en la VLAN equivocada; VLAN no permitida en el enlace entre switches; falta la regla que permite el tráfico entre las dos redes; una red con el mismo rango de direcciones en dos sitios distintos.</dd>
+            <dt>Solución</dt>
+            <dd>Corregir la VLAN del puerto; habilitar la VLAN en el enlace; agregar la regla de paso entre redes, lo más específica posible; renumerar una de las dos redes que se solapan.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Un plan de direccionamiento escrito, con un rango distinto por sede y por tipo de red; documentar qué VLAN pasa por cada enlace; revisar el plan antes de abrir una sede nueva.</dd>
+          </dl>
+
+          <h3>El puerto del switch está caído o el enlace va mal</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Un puesto pierde la conexión y vuelve sola, o el enlace funciona lento en un solo sector. El switch puede mostrar el puerto en error o reiniciándose.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Revisar el estado del puerto y sus contadores: errores, descartes, cambios de velocidad y de dúplex. Ver si el equipo negocia a una velocidad menor que la del puerto. Probar con otro cable y con otro equipo.</dd>
+            <dt>Causa probable</dt>
+            <dd>Cable o conector en mal estado; tarjeta de red defectuosa que mete errores; puerto con protección activada por un bucle o por exceso de direcciones físicas; alimentación por el cable exigida por un equipo que consume más de lo que el puerto entrega.</dd>
+            <dt>Solución</dt>
+            <dd>Cambiar el cable y, si los errores siguen, la tarjeta; habilitar de nuevo el puerto después de quitar la causa que lo bloqueó; repartir el consumo de los equipos que se alimentan por el cable entre varios puertos o usar un equipo con más capacidad.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Monitorear los contadores de error y no solo la disponibilidad; usar latiguillos certificados; no conectar equipos que consumen mucho a puertos de un switch que no alcanza para todos.</dd>
+          </dl>
+
+          <h3>Bucle de conmutación o tormenta de difusión</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>La red entera se pone lentísima o se cae de golpe, las luces de los switches parpadean todas a la vez y hasta los equipos del otro extremo dejan de responder. Suele empezar justo después de mover un cable o instalar un switch nuevo.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Mirar la carga de los enlaces y el uso de procesador de los switches. Buscar dos cables entre los mismos dos equipos o un latiguillo conectado a dos puertos del mismo switch. En switches administrables, revisar el estado del protocolo que evita bucles y qué puerto quedó bloqueado.</dd>
+            <dt>Causa probable</dt>
+            <dd>Un cable conectado en dos puntos que cierra un círculo; un switch de escritorio conectado al mismo segmento por dos caminos; una configuración de enlaces redundantes mal armada.</dd>
+            <dt>Solución</dt>
+            <dd>Quitar el cable que cierra el círculo. Si el bucle es necesario por redundancia, configurar el enlace de respaldo como enlace lógico o con el protocolo de prevención de bucles, y verificar que el puerto de respaldo queda bloqueado.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Activar la prevención de bucles en todos los switches administrables; no dejar switches de escritorio sin administrar en la red de trabajo; etiquetar los cables de los enlaces redundantes.</dd>
+          </dl>
+
+          <h3>Cableado: el cable está, pero no cumple</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Un puesto funciona a veces, o funciona a velocidad baja, o pierde paquetes sin motivo aparente. Cambiar el equipo no cambia nada.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Certificar el punto con un instrumento: largo, continuidad de los pares, mapa de conexión y categoría. Comparar los errores del puerto con los de un punto que funciona. Revisar si el cable pasa junto a una fuente de interferencia o si está tensado o aplastado.</dd>
+            <dt>Causa probable</dt>
+            <dd>Conector mal ponchado, pares invertidos, cable de categoría inferior a la del resto, tramo mayor al permitido, cable dañado por una grapa o por un mueble, o recorrido junto a una línea eléctrica.</dd>
+            <dt>Solución</dt>
+            <dd>Rehacer el conector o reponer el tramo; sustituir el cable por uno de la categoría correcta; corregir el recorrido. Si el tramo supera el largo permitido, intercalar un switch o cambiar el punto de la instalación.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Certificar los puntos en la instalación y guardar el informe; no mezclar categorías en el mismo tramo; dejar holgura en el recorrido y separar el cableado de datos del eléctrico.</dd>
+          </dl>
+
+          <h3>WiFi: no conecta o conecta sin internet</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>El equipo ve la red pero no logra asociarse, o se asocia y no carga nada. Puede pasar en una zona del local y no en otra.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar en el mismo lugar con otro equipo: si el otro funciona, el problema es el equipo. Revisar si el equipo recibió dirección y puerta de enlace por WiFi. Comprobar la intensidad de la señal y si el equipo está conectado a la red correcta, sobre todo si hay una de invitados con nombre parecido.</dd>
+            <dt>Causa probable</dt>
+            <dd>Contraseña cambiada y no actualizada en el equipo; red de invitados sin salida a internet; portal de acceso que no se completó; límite de equipos por punto de acceso; señal débil en esa zona; equipo con el WiFi de 5 GHz únicamente y el punto solo publicando 2,4 GHz.</dd>
+            <dt>Solución</dt>
+            <dd>Volver a ingresar la contraseña; corregir la salida a internet de la red de invitados; completar el portal; repartir los equipos entre más puntos de acceso; agregar un punto donde la señal no llega; publicar la banda que el equipo necesita.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Estudio de cobertura medido en los puestos de trabajo y no en el pasillo; una sola red de organización con nombre claro; contraseña documentada y actualizada en los equipos; puntos conectados por cable.</dd>
+          </dl>
+
+          <h3>WiFi: lento o con cortes al moverse</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>La conexión funciona bien cerca del punto de acceso y se degrada al alejarse, o se corta al caminar de un extremo al otro del local. Videollamadas que se congelan.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Medir la señal y la velocidad en varios puntos del recorrido. Revisar cuántos equipos hay asociados a cada punto. Ver si los puntos vecinos están en el mismo canal. Probar con un equipo conectado por cable en el mismo switch del punto de acceso, para separar el problema del WiFi del problema del enlace.</dd>
+            <dt>Causa probable</dt>
+            <dd>Cobertura mal distribuida con potencia alta en pocos puntos; canales pisados entre puntos vecinos; demasiados equipos en un solo punto; puntos conectados por repetidor inalámbrico; enlace del punto de acceso saturado o a velocidad baja.</dd>
+            <dt>Solución</dt>
+            <dd>Bajar la potencia y sumar puntos; separar canales; repartir los equipos; cablear los puntos; subir la velocidad del enlace o cambiar el puerto por uno de mayor capacidad.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Diseñar con cobertura medida y no con potencia; dejar canales planificados por escrito; revisar la ocupación cuando se suman equipos; no usar repetidores inalámbricos como solución permanente.</dd>
+          </dl>
+
+          <h3>Puerta de enlace y enrutamiento</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Los equipos se ven entre ellos dentro de la red, pero no salen a internet ni llegan a otras sedes. O sale todo menos una red concreta.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar el alcance a la puerta de enlace: si responde, el segmento está bien. Comparar la puerta de enlace configurada con la real. Revisar la tabla de rutas del equipo y la del router. Un seguimiento de ruta muestra en qué salto se corta.</dd>
+            <dt>Causa probable</dt>
+            <dd>Puerta de enlace equivocada o inexistente; falta una ruta hacia la red remota; una ruta con prioridad mayor que manda el tráfico al lugar equivocado; dos routers haciendo traducción de direcciones uno detrás de otro.</dd>
+            <dt>Solución</dt>
+            <dd>Corregir la puerta de enlace que entrega la asignación automática; agregar la ruta faltante en el router; corregir o eliminar la ruta que gana por prioridad; dejar una sola traducción de direcciones en el camino.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Documentar la puerta de enlace de cada red y quién la entrega; revisar las rutas después de cada cambio de proveedor; evitar el doble router doméstico como solución de crecimiento.</dd>
+          </dl>
+
+          <h3>El firewall bloquea lo que debería pasar</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Un servicio concreto deja de funcionar: el correo, el acceso remoto, una aplicación publicada. Todo lo demás sigue igual. Suele aparecer después de una actualización del equipo de perímetro.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar el servicio desde dentro de la red y desde fuera. Revisar el registro del firewall en el momento del intento: la mayoría registra el bloqueo con la regla que lo produjo. Comparar con el equipo que sí funciona.</dd>
+            <dt>Causa probable</dt>
+            <dd>Una regla que quedó por encima de la que permitía el paso; una actualización que restableció el conjunto de reglas; un cambio de dirección del servidor sin actualizar la regla; la inspección de tráfico tratando como sospechoso un protocolo legítimo.</dd>
+            <dt>Solución</dt>
+            <dd>Reordenar las reglas de lo específico a lo general; restaurar las reglas desde la copia de configuración; actualizar la regla con la dirección nueva; excluir el tráfico legítimo de la inspección, dejando registro de la excepción.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Guardar la configuración antes y después de cada cambio; documentar cada regla con su motivo y su dueño; revisar el conjunto de reglas al menos una vez al año y borrar lo que ya no se usa.</dd>
+          </dl>
+
+          <h3>La red va lenta en toda la oficina</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Todo funciona, pero despacio: las carpetas tardan en abrir, las páginas cargan a medias, las copias no terminan. No hay una falla declarada.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Medir el consumo del enlace de internet por equipo y por horario. Revisar los contadores de error de los puertos. Ver si el uso del enlace está pegado al límite contratado. Comprobar si hay un equipo con tráfico anómalo, una copia de respaldo corriendo en horario de trabajo o un equipo con dirección duplicada generando tráfico.</dd>
+            <dt>Causa probable</dt>
+            <dd>Enlace de internet saturado; copias de respaldo o actualizaciones en horario laboral; un equipo con malware o con una aplicación que satura; un enlace entre switches a velocidad menor de la esperada; un bucle parcial.</dd>
+            <dt>Solución</dt>
+            <dd>Mover las copias y las actualizaciones fuera del horario de trabajo; priorizar el tráfico que importa; aislar el equipo que satura; corregir la velocidad del enlace entre switches; eliminar el bucle.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Tener una línea base de consumo por horario para poder comparar; ventanas definidas para copias y actualizaciones; monitoreo de los enlaces con aviso antes de llegar al límite.</dd>
+          </dl>
+
+          <h3>Intermitencias: falla y vuelve sola</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>La conexión se corta por segundos o minutos y se recupera sin intervención. Nadie alcanza a ver el momento. Los usuarios lo describen como «va y viene».</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Registrar hora y equipo cada vez que ocurre. Dejar una prueba de alcance continua contra la puerta de enlace y contra un destino externo, con registro a archivo, para tener la hora exacta del corte. Revisar los registros del switch y del firewall en esa ventana. Comparar con el registro del proveedor.</dd>
+            <dt>Causa probable</dt>
+            <dd>Cable o conector con falla mecánica; alimentación por el cable en el límite; equipo de red con sobrecalentamiento; renovación de concesión fallando; cambio de canal o de punto de acceso al moverse; microcortes del proveedor.</dd>
+            <dt>Solución</dt>
+            <dd>Cambiar el tramo o el conector; repartir el consumo; mejorar la ventilación del equipo de red; corregir el servicio de asignación; ajustar la potencia y los canales del WiFi; abrir reclamo al proveedor con la evidencia de las horas.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Monitoreo con histórico, no solo con aviso de caída; registro de cambios con fecha y hora; pruebas de alcance continuas en los puntos críticos.</dd>
+          </dl>
+
+          <h3>Sin internet, con la red interna funcionando</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>Los equipos se ven entre sí y llegan a los servidores internos, pero nada de internet carga. El correo y las aplicaciones en la nube tampoco.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar el alcance a la puerta de enlace y a una dirección pública conocida. Consultar un nombre externo directamente contra un servidor público. Revisar el estado del enlace en el equipo de perímetro: luces del puerto del proveedor, dirección recibida, sesiones activas. Comparar con la página de estado del proveedor.</dd>
+            <dt>Causa probable</dt>
+            <dd>Falla del proveedor; equipo de acceso del proveedor sin alimentación o reiniciándose; sesiones agotadas en el firewall; traducción de direcciones mal configurada; servidores de nombres externos inalcanzables.</dd>
+            <dt>Solución</dt>
+            <dd>Reportar al proveedor con la evidencia recogida; reiniciar el equipo de acceso si corresponde; revisar el consumo de sesiones del firewall; corregir la traducción de direcciones; apuntar los reenviadores a servidores públicos que respondan.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Tener un enlace de respaldo cuando la operación lo justifica; monitoreo externo que avise desde afuera del edificio; reenviadores de nombres redundantes; registro de las sesiones del firewall en su línea base.</dd>
+          </dl>
+
+          <h3>Un solo servicio falla y todo lo demás funciona</h3>
+          <dl>
+            <dt>Síntoma</dt>
+            <dd>La red responde, la navegación va bien, pero un servicio concreto no: la carpeta compartida, la impresora de red, la aplicación interna, el servidor de archivos.</dd>
+            <dt>Cómo confirmarla</dt>
+            <dd>Probar el servicio por dirección y por nombre. Probar desde otro equipo de la misma red y desde otra red. Revisar si el servidor escucha en el puerto esperado y si el servicio está iniciado. Comparar con el registro del servidor.</dd>
+            <dt>Causa probable</dt>
+            <dd>El servicio está detenido en el servidor; el nombre apunta a una dirección vieja; falta la regla que permite el puerto entre redes; el certificado del servicio venció; permisos cambiados.</dd>
+            <dt>Solución</dt>
+            <dd>Iniciar el servicio y revisar por qué se detuvo; corregir el registro de nombre; abrir el puerto necesario solo hacia las redes que lo usan; renovar el certificado; revisar los permisos con el dueño del recurso.</dd>
+            <dt>Cómo evitar que vuelva</dt>
+            <dd>Monitoreo del servicio, no solo del equipo; aviso de vencimiento de certificados; documentar qué puertos usa cada servicio y desde qué redes se consume.</dd>
+          </dl>
+          <div class="note check">
+            <b>Regla práctica</b>
+            <p>Cuando la causa no aparece, volver al alcance: un equipo, un sector, toda la red o un solo servicio. Ese dato reduce el problema a una capa, y de ahí la comprobación correcta sale casi sola.</p>
+          </div>
+        </section>
+
+        <section id="entrega">
+          <h2><span class="n">13</span>Qué se entrega al cliente</h2>
+
+          <p>El trabajo de red se entrega con documentación, no con una explicación verbal. Es lo que permite que el siguiente técnico no empiece de cero.</p>
+          <ul>
+            <li><strong>Mapa de la red</strong> con redes, VLAN, equipos y enlaces.</li>
+            <li><strong>Inventario de direcciones y reservas.</strong></li>
+            <li><strong>Configuraciones guardadas</strong> de switches y firewall, con copia fuera de los equipos.</li>
+            <li><strong>Lista de puertos publicados</strong> y de accesos remotos, con su motivo.</li>
+            <li><strong>Procedimiento de diagnóstico</strong> con el orden de revisión y los datos de contacto de cada proveedor.</li>
+            <li><strong>Credenciales documentadas</strong> en un lugar controlado, con cuentas nominativas.</li>
+          </ul>
+          <p>Con eso, un cambio de proveedor de internet, la ampliación de una oficina o la incorporación de un técnico nuevo dejan de ser un proyecto y pasan a ser una tarea.</p>
+        
+        </section>
+
+        <section id="preguntas">
+          <h2><span class="n">14</span>Preguntas frecuentes</h2>
+
+          <div class="faq">
+            <details>
+              <summary>¿Necesito VLAN en una oficina de 15 personas?</summary>
+              <div class="ans"><p>Con 15 personas no hacen falta seis segmentos, pero dos sí aportan: uno para los equipos de trabajo y otro para invitados y dispositivos. Esa separación resuelve la mayor parte del riesgo sin complicar la administración.</p></div>
+            </details>
+            <details>
+              <summary>¿Puedo usar el router del proveedor de internet como firewall?</summary>
+              <div class="ans"><p>Puede servir para una red simple, pero rara vez permite separar redes, registrar tráfico o publicar servicios con control. Cuando hay servidores o acceso remoto, un equipo dedicado se justifica.</p></div>
+            </details>
+            <details>
+              <summary>¿Cuánto cuesta certificar el cableado?</summary>
+              <div class="ans"><p>Depende de la cantidad de puntos y de si la instalación es nueva. En una instalación nueva es parte del trabajo y se entrega con el informe; en una instalación existente se certifican los puntos problemáticos o todos, si se quiere tener una línea base.</p></div>
+            </details>
+            <details>
+              <summary>¿El WiFi de invitados puede compartir el mismo punto de acceso?</summary>
+              <div class="ans"><p>Sí. Un punto de acceso puede publicar varias redes y asignar la de invitados a una VLAN separada. Lo importante es que esa red no tenga acceso a los sistemas internos.</p></div>
+            </details>
+            <details>
+              <summary>¿Cada cuánto se revisa el direccionamiento?</summary>
+              <div class="ans"><p>Una revisión al año, o cada vez que se abre una sede, se cambia de proveedor o se publica un servicio nuevo. La revisión consiste en comparar el inventario con lo que responde en la red.</p></div>
+            </details>
+            <details>
+              <summary>¿Qué pasa si el firewall falla?</summary>
+              <div class="ans"><p>Depende de cómo esté montado. Si es el único equipo del perímetro y no tiene respaldo, la organización queda sin salida a internet y sin acceso remoto. Conviene tener la configuración guardada y, cuando la operación lo exige, un equipo de repuesto con la misma configuración.</p></div>
+            </details>
+          </div>
+        
+        </section>
+
+        <nav class="docnav" aria-label="Documentos del sitio">
+          <a href="virtualizacion.html"><span class="lbl">Anterior</span>Virtualización</a>
+          <a href="respaldos.html" style="text-align:right"><span class="lbl">Siguiente</span>Respaldos y continuidad</a>
+        </nav>
+      </article>
+    </div>
+  </div>
+
+</main>
+
+<footer class="ftr">
+  <div class="wrap ftr-in">
+    <p class="ftr-note">Material elaborado por Ricardo Sánchez Daniel. La información es de su autoría y queda reservada; para utilizarla, reproducirla o modificarla hay que pedir autorización a <a href="mailto:quemadera@gmail.com">quemadera@gmail.com</a>.</p>
+    <p class="ftr-meta">© 2026 Ricardo Sánchez Daniel · <a href="index.html#indice">Índice</a> · <a class="wa-link" href="https://wa.me/593991591629" target="_blank" rel="noopener noreferrer">Contacto por WhatsApp</a></p>
+  </div>
+</footer>
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var sections = links.map(function(a){ return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  if (!sections.length) return;
+  var ticking = false;
+  function update(){
+    ticking = false;
+    var mark = window.scrollY + 120;
+    var current = sections[0];
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].offsetTop <= mark) { current = sections[i]; }
+    }
+    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) {
+      current = sections[sections.length - 1];
+    }
+    links.forEach(function(a){ a.classList.toggle('active', a.getAttribute('href') === '#' + current.id); });
+  }
+  function onScroll(){ if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  update();
+})();
+</script>
+<script src="theme.js" defer></script>
+</body>
+</html>
